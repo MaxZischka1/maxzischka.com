@@ -1,9 +1,31 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Part 1 of GFSK demodulator (FFT and Audio Spectrum Analyzer) - Max Zischka</title><link rel="stylesheet" href="/style.css"></head>
-<body><main>
+<body class="fft-article"><main>
 <nav><a href="/">Home</a><a href="/writing" aria-current="page">Writing</a><a href="/projects">Projects</a><a href="/contact">Contact</a></nav>
 <h1>Part 1 of GFSK demodulator (FFT and Audio Spectrum Analyzer)</h1>
 <p class="date">2026-11-14 · <a href="https://github.com/MaxZischka1/FastFourierTransformProject">Code on GitHub</a></p>
+
+<p>Introduction and Motivation
+
+
+</p>
+
+<p> The motivation for this project really comes from two areas; my failed highschool project trying to do something very similar and my love for youtube and specifically 3Blue1Brown. My school had a very interesting course we could take which introduced us to these concepts way more complex than our highschool brains could fathom some notable complex projects were "the Joule Theif" which took a deep dive into saturating transistors and Lenz's law but we just accepted "inductors hold energy" and would build the circuits. One part of the course was independent study projects, a three month period where you would think of an interesting design and then work to build it over that time. My grade 12 idea, an 8-bit audio equilizer I had thought of over the summer after learning how bandpass filters work. I had so much energy to try and make this project work and spent lots of nights working it out on breadboard but in the end didn't consider needing driving the grounding pins through transistor and instead thought a 3-bit counter would impead the ground enough. I was pissed and wanted revenge. Fast forward a year and half and I learn a ton about FPGAs! After my brother introduced to probably the best tutorial website in the world HDLBits. I really liked verilog and what "writing hardware" was about so wanted to do a project. Over this same period just like a ton of others I had gained an interest in 3Blue1Brown and his youtube videos. My favourite series by this point was actually his differential equation video which spent 2 videos just on Fourier Analysis but he was probably most famous for his fourier transform video at this time. I remember watching it and just saying "huh, I don't get this but the name and visuals are sick" to be honest it wasn't until I watched a couple of lectures by Gilbert Strang I had this general idea and the one thing that stuck with me was "orthgonality" thats what you are looking for. I will spend more time talking about my understanding of this algorithm in a paragraph below. ENJOY!
+</p>
+
+<p>The Fast Fourier Transform(beyong the buzz word)
+
+</p>
+<p> As spoken about above the story of the Fourier Transform starts with "baby face Fourier" trying to solve a math problem describing how heat propagates in 1D, 2D and 3D surfaces. During this pursuit he came to the conclusion you could describe any initial heat even discountinuous as the sum of sine and cosine functions which would help solving these very difficult heat distribution problems. I have shown below the visuals for 1D heat distribution and right below the math that goes into solving these functions if you cannot use Fourier Transforms. Alright so you have heard the proof now lets understand it. There is two aspects which I want to explain; the proof Fourier showed in his 1822 paper trying to intuitively get at how a person like Fourier goes "you think we could describe every function as sine and cosine" and then go over how two 1950s mathemticians took this very interesting idea and added an additional piece of elegance.</p>
+
+<section class="fourier-demo" aria-labelledby="fourier-demo-title">
+<h2 id="fourier-demo-title">Fourier decomposition</h2>
+<div class="heat-controls"><label>Shape <select id="heat-shape"><option value="square">Square wave</option><option value="saw">Sawtooth</option></select></label><button id="heat-start" type="button">Start</button><button id="heat-restart" type="button">Reset</button></div>
+<div class="series-layout"><canvas id="heat-many" width="760" height="520" role="img" aria-label="Fourier terms add up to approximate the selected shape"></canvas>
+<div class="series-math"><div class="sigma"><span id="series-n">N = 1</span><span class="sigma-symbol">∑</span><span>n = 1</span></div><div><p id="series-n-visible">N = 1</p><p>f<sub>N</sub>(x) = a₀ + ∑<sub>n=1</sub><sup>N</sup> aₙ cos(nπx)</p><p id="series-current"></p><p>u(x,t) = a₀ + ∑ aₙ cos(nπx)e⁻⁽ⁿπ⁾²ᵗ</p><p id="series-sum"></p><p class="series-key">Dashed: target · white: sum · blue: newest term</p></div></div></div>
+</section>
+<link rel="stylesheet" href="heat-demo.css">
+<script src="heat-demo.js" defer></script>
 
 <p>A full write-up of this project is coming soon. For now, check out the <a href="https://github.com/MaxZischka1/FastFourierTransformProject">GitHub repo</a> and my <a href="https://x.com/MaxZischka1/status/2121126179226927585">post on X</a>, which show where the project stands right now.</p>
 
