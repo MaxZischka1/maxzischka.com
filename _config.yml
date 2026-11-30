@@ -1,0 +1,9 @@
+# GitHub Pages builds this site with Jekyll on every push to main.
+# Existing .html pages without front matter are copied through unchanged.
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+exclude:
+  - README.md
+  - .DS_Store
