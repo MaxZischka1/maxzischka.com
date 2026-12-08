@@ -4,6 +4,6 @@
 <nav><a href="/">Home</a><a href="/writing">Writing</a><a href="/projects" aria-current="page">Projects</a><a href="/contact">Contact</a></nav>
 <h1>Ground station board</h1>
 <p class="date">2026-11 · McGill Rocket Team</p>
-<p>A custom STM32 ground station board for the McGill Rocket Team, designed in Altium. It has Ethernet, USB, an SWD header and a radio connector. A full write-up is coming soon.</p>
+<p>A ground station board I designed in Altium for the McGill Rocket Team. It is built around an STM32F407 microcontroller and a KSZ8041TL Ethernet PHY (RMII, 100 Mbit), with a USB connection to a laptop, an SWD programming header, a fan header and a connector for the LoRa radio. It is a 4-layer board, ordered from JLCPCB and hand-assembled. For the final revision I added TPD2E009 ESD protection diodes on the Ethernet lines and re-routed the Ethernet pairs so they pass straight through the diode pads.</p>
 <img src="/posts/ground-station/board-top.png" alt="Top view of the STM32 GS board v1.0" width="400">
 </main></body></html>
