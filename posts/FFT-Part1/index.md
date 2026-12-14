@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Part 1 of LoRa demodulator (FFT and Audio Spectrum Analyzer)
-date: 2026-11-26
+date: 2026-12-13
 code: https://github.com/MaxZischka1/FastFourierTransformProject
 css: [heat-demo.css]
 js: [heat-demo.js]
@@ -171,6 +171,18 @@ A full write-up of this project is coming soon. For now, check out the
 project stands right now.
 
 ## Current state
+
+### Arty A7 (1024-point FFT)
+
+![Arty A7 build with the MAX9814 mic, band-pass filter, Arty A7 FPGA board and 8x8 LED matrix labeled](arty-a7-build.jpg)
+
+<video src="arty-a7-demo.mp4" controls playsinline preload="metadata"></video>
+
+The FFT ported from the iCE40 to an Arty A7 and grown from 8 to 1024 points. Test
+tones from 550 to 2260 Hz play one at a time, then sweep through all of them. The
+bins are grouped into 8 log-spaced bands, one per LED column.
+
+### iCE40 UP5K (8-point FFT)
 
 ![Breadboard with a MAX9814 mic amp, Sallen-Key low-pass filter, MCP3201 12-bit ADC, iCE40 UP5K FPGA, and 2N3904 common-cathode drivers](breadboard.jpg)
 
