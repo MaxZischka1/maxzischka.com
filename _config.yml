@@ -7,3 +7,4 @@ kramdown:
 exclude:
   - README.md
   - .DS_Store
+  - posts/FFT-Part1/latex
