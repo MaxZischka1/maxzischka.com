@@ -23,7 +23,7 @@
 
 \title{Part 1 of LoRa demodulator\\\large FFT and Audio Spectrum Analyzer}
 \author{Max Zischka}
-\date{November 26, 2026}
+\date{December 13, 2026}
 
 \begin{document}
 \maketitle
@@ -233,6 +233,22 @@ project stands right now.
 
 % =====================================================================
 \section{Current state}
+
+\subsection{Arty A7 (1024-point FFT)}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{arty-a7-build.jpg}
+  \caption{Arty A7 build with the MAX9814 mic, band-pass filter, Arty A7 FPGA board and
+    8x8 LED matrix labeled.}
+\end{figure}
+
+The FFT ported from the iCE40 to an Arty A7 and grown from 8 to 1024 points. Test
+tones from 550 to 2260 Hz play one at a time, then sweep through all of them. The
+bins are grouped into 8 log-spaced bands, one per LED column
+(\href{https://maxzischka.com/posts/FFT-Part1/arty-a7-demo.mp4}{demo video}).
+
+\subsection{iCE40 UP5K (8-point FFT)}
 
 \begin{figure}[htbp]
   \centering
