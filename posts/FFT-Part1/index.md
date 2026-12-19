@@ -157,8 +157,8 @@ explaination is a near copy of [Reducible](https://www.youtube.com/watch?v=h7apO
 who made a genius visual explaination bridging polynomials and the multiplying term. I
 am about to give the accelerated solution but I highly urge people to watch that video.
 
-To start we won't discuss the FFT and for this entire conversation just think about the
-algorithm as some set multipliers mutliplying each sample so it is N multiplications for
+To start, we won't discuss the FFT and for this entire conversation just think about the
+algorithm as some set of multipliers mutliplying each sample so it is N multiplications for
 N samples. There
 is a great lead up to motivate speed of polynomial multiplication but we will move to
 talking about a general 3rd degree polynomial a0 + a1x + a2x^2 + a3x^3. TBC...
