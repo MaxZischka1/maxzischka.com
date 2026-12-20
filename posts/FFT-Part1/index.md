@@ -20,13 +20,14 @@ js: [heat-demo.js, fft-demo.js, split-demo.js]
 ### Arty A7 (1024-point FFT)
 {: .no_toc}
 
+**PARTIALLY WORKING:** the problem is definitely in the MAX9814 to filter to ADC
+section, or maybe the coordination, but I am still debugging.
+
 ![Arty A7 build with the MAX9814 mic, band-pass filter, Arty A7 FPGA board and 8x8 LED matrix labeled](arty-a7-build.jpg)
 
 <video src="arty-a7-demo.mp4" poster="arty-a7-demo.jpg" controls playsinline preload="none"></video>
 
-The FFT ported from the iCE40 to an Arty A7 and grown from 8 to 1024 points. Test
-tones from 550 to 2260 Hz play one at a time, then sweep through all of them. The
-bins are grouped into 8 log-spaced bands, one per LED column.
+The FFT ported from the iCE40 to an Arty A7 and grown from 8 to 1024 points.
 
 ### iCE40 UP5K (8-point FFT)
 {: .no_toc}
