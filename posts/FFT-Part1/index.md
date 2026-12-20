@@ -6,8 +6,8 @@ code: https://github.com/MaxZischka1/FastFourierTransformProject
 math: true
 description: A 1024-point R2SDF FFT in SystemVerilog, running as an audio spectrum analyzer on an Arty A7, and the math behind it, from Fourier's heat problem to Cooley-Tukey.
 image: /posts/FFT-Part1/arty-a7-build.jpg
-css: [heat-demo.css]
-js: [heat-demo.js]
+css: [heat-demo.css, fft-demo.css, split-demo.css]
+js: [heat-demo.js, fft-demo.js, split-demo.js]
 ---
 
 **Contents**
@@ -137,7 +137,7 @@ $$
 
 Now let's solve it, and the best way to start is with a very easy example and see if we
 can generalize. My easy example is \\(f(x) = x(x-1)^2\\) on the interval \\([0,1]\\). Its
-second derivative is \\(f''(x) = 6x - 4\\). If we show the two functions side by side,
+second derivative is \\(f^{\prime\prime}(x) = 6x - 4\\). If we show the two functions side by side,
 there is no way they are proportional by a constant. So if you were a normal person like
 me, you would say the equation looks right but maybe doesn't work for a function like
 this, and guess the math is just wrong. A keener person would next ask what function
@@ -150,7 +150,7 @@ constraints: a function whose second derivative is proportional to the function 
 AND whose values at the ends satisfy \\(T(0,t) = T(L,t) = 0\\).
 
 With these two hints, the keen person might think for a while and reach a trigonometric
-function from the first constraint alone, \\(f(x) = C f''(x)\\), since both sine and cosine
+function from the first constraint alone, \\(f(x) = C f^{\prime\prime}(x)\\), since both sine and cosine
 satisfy it. The second constraint decides between them: \\(\cos(\pi x)\\) is 1 at
 \\(x = 0\\), so it breaks the boundary condition, while \\(\sin(\pi x)\\) is 0 at both ends.
 After these two constraints we are left with one kind of function, \\(\sin(n\pi x)\\).
@@ -259,13 +259,164 @@ $$
 
 $$
 \begin{bmatrix}
-2 & 8 \\
-3 & 27
+1 & 4 \\
+1 & 9
 \end{bmatrix}
 \begin{bmatrix} a_1 \\ a_3 \end{bmatrix}
 =
 \begin{bmatrix} 0 \\ 0 \end{bmatrix}
 $$
 
-How the FFT gets this down to \\(O(n \log n)\\) is coming in the next part of this
+As we can see from the matrices, the overlap of even and odd values is clear. The even
+coefficients are identical and the odd ones are just sign flips. Now if we manipulate
+these matrices, we can take the rows with inputs \\(2\\) and \\(-2\\) and add them together,
+for reasons that will be obvious in a moment. This gives \\(2E(2)\\), where
+\\(E(x) = a_0 + a_2x^2 + a_4x^4\\) is the even part. We can also subtract them to get
+\\(2 \cdot 2 \cdot O(2)\\), where \\(O(x) = a_1 + a_3x^2\\) is the odd part, so we divide by 4
+to get \\(O(2)\\).
+
+$$
+\begin{aligned}
+\text{row}(2) + \text{row}(-2):&\quad 2a_0 + 8a_2 + 32a_4 = 34 &&\Rightarrow\quad a_0 + 4a_2 + 16a_4 = 17 \\
+\text{row}(2) - \text{row}(-2):&\quad 4a_1 + 16a_3 = 0 &&\Rightarrow\quad a_1 + 4a_3 = 0
+\end{aligned}
+$$
+
+And then again with inputs \\(3\\) and \\(-3\\), but this time we divide by 6 for the odd
+part.
+
+$$
+\begin{aligned}
+\text{row}(3) + \text{row}(-3):&\quad 2a_0 + 18a_2 + 162a_4 = 164 &&\Rightarrow\quad a_0 + 9a_2 + 81a_4 = 82 \\
+\text{row}(3) - \text{row}(-3):&\quad 6a_1 + 54a_3 = 0 &&\Rightarrow\quad a_1 + 9a_3 = 0
+\end{aligned}
+$$
+
+From the subtraction operations we see two equations with only \\(a_1\\) and \\(a_3\\)
+coefficients, so we can form a system of two equations and two unknowns:
+
+$$
+\begin{bmatrix} 1 & 4 \\ 1 & 9 \end{bmatrix}
+\begin{bmatrix} a_1 \\ a_3 \end{bmatrix}
+=
+\begin{bmatrix} 0 \\ 0 \end{bmatrix}
+\quad\Rightarrow\quad a_1 = a_3 = 0
+$$
+
+Knowing the odd coefficients \\(a_1\\) and \\(a_3\\) are zero, we can take the equation from
+the \\(x = 1\\) input, which reduces to \\(a_0 + a_2 + a_4 = 2\\), along with the two
+equations having only even coefficients, and get a system of three equations and three
+unknowns:
+
+$$
+\begin{bmatrix}
+1 & 1 & 1 \\
+1 & 4 & 16 \\
+1 & 9 & 81
+\end{bmatrix}
+\begin{bmatrix} a_0 \\ a_2 \\ a_4 \end{bmatrix}
+=
+\begin{bmatrix} 2 \\ 17 \\ 82 \end{bmatrix}
+\quad\Rightarrow\quad a_0 = 1,\; a_2 = 0,\; a_4 = 1
+$$
+
+which is exactly \\(P(x) = 1 + x^4\\).
+
+So let's step back and understand what we did. We had some polynomial
+\\(P(x) = a_0 + a_1x + a_2x^2 + a_3x^3 + a_4x^4\\) and wanted its coefficients. Adding the
+rows for \\(x\\) and \\(-x\\) gives \\(P(x) + P(-x) = 2E(x)\\), and subtracting gives
+\\(P(x) - P(-x) = 2xO(x)\\), where \\(E\\) and \\(O\\) are built from the even and odd
+coefficients. So
+
+$$
+P(x) = (a_0 + a_2x^2 + a_4x^4) + x(a_1 + a_3x^2) = E(x) + xO(x)
+$$
+
+which is exactly what the matrices were showing. We split the problem by coefficient and
+solved a \\(2\times 2\\) and a \\(3\times 3\\) system instead of a \\(5\times 5\\).
+
+### Why the roots of unity make it keep working
+
+Why were we able to do this? Because \\(x\\) and \\(-x\\) share the same even terms and only
+flip the sign of the odd terms, so \\(E(x_i) + x_iO(x_i)\\) and \\(E(x_i) - x_iO(x_i)\\) give
+two outputs for the price of one. That works for one division, but how can we keep
+dividing? \\(E\\) and \\(O\\) are really polynomials in \\(x^2\\), and squares are all
+positive, so they no longer come in \\(\pm\\) pairs.
+
+This is where I think the beauty of the FFT is: the overlap of the complex exponential
+\\(e^{j\theta}\\) and exactly the symmetry we need. Let \\(\omega_N = e^{-j2\pi/N}\\), the
+\\(N\\) points evenly spaced around the unit circle. They have two properties:
+
+$$
+\omega_N^{\,k+N/2} = -\omega_N^{\,k}
+\qquad\text{and}\qquad
+\left(\omega_N^{\,k}\right)^2 = \omega_{N/2}^{\,k}
+$$
+
+The first says every input still has its \\(-x\\) partner (the point directly opposite on the
+circle). The second says squaring your \\(N\\) inputs always lands them on only \\(N/2\\)
+distinct points, so the smaller problems have the same structure and we can keep dividing.
+For a concrete case, take \\(N = 4\\): \\(\omega_4 = e^{-j2\pi/4} = -j\\), so the four points are
+\\(1, -j, -1, j\\). Opposite pairs: \\(1\\) and \\(-1\\), \\(-j\\) and \\(j\\). Squaring gives
+\\(1, -1, 1, -1\\), only the two points \\(\pm 1\\), which are the 2nd roots of unity. In the
+polynomial language from before, this is \\(P(x) = E(x^2) + xO(x^2)\\) evaluated at all four
+points, but \\(E\\) and \\(O\\) only ever see \\(x^2 \in \{1, -1\}\\), so each needs just two
+evaluations instead of four. Try it below: pick N, hover a point to see its partner, then press Square
+to fold the circle in half again and again.
+
+<figure class="roots" id="roots-demo"><noscript>Interactive demo: turn on JavaScript to square the roots of unity.</noscript></figure>
+
+### The divide-and-conquer algorithm
+
+With all of this we can now write out the algorithm, starting with the DFT. The DFT is
+just our polynomial evaluated at the roots of unity, with the samples \\(x[n]\\) as the
+coefficients:
+
+$$
+X[k] = \sum_{n=0}^{N-1} x[n]\,\omega_N^{\,nk}
+$$
+
+Splitting into even and odd samples, and using \\(\omega_N^{\,2mk} = \omega_{N/2}^{\,mk}\\):
+
+$$
+\begin{aligned}
+X[k] &= \sum_{m=0}^{N/2-1} x[2m]\,\omega_{N/2}^{\,mk}
+      \;+\; \omega_N^{\,k} \sum_{m=0}^{N/2-1} x[2m+1]\,\omega_{N/2}^{\,mk} \\
+     &= E[k] + \omega_N^{\,k}\,O[k]
+\end{aligned}
+$$
+
+where \\(E[k]\\) and \\(O[k]\\) are each a DFT of size \\(N/2\\). Because \\(E\\) and \\(O\\)
+repeat every \\(N/2\\) and \\(\omega_N^{\,k+N/2} = -\omega_N^{\,k}\\), the second half of the
+outputs comes for free:
+
+$$
+\begin{aligned}
+X[k] &= E[k] + \omega_N^{\,k}\,O[k] \\
+X[k + N/2] &= E[k] - \omega_N^{\,k}\,O[k], \qquad k = 0, \dots, N/2 - 1
+\end{aligned}
+$$
+
+This is the same \\(E(x_i) \pm x_iO(x_i)\\) pairing as before, with \\(x_i = \omega_N^{\,k}\\).
+
+<figure class="cut" id="cut-demo"><noscript>Interactive demo: turn on JavaScript to split the problem level by level.</noscript></figure>
+
+### Why it is \\(O(n \log n)\\)
+
+Let \\(T(N)\\) be the work for \\(N\\) samples. Two half-size DFTs cost \\(2T(N/2)\\), and
+combining them takes \\(N/2\\) pairs of \\(E \pm \omega O\\), which is about \\(N\\) work:
+
+$$
+T(N) = 2\,T(N/2) + N \quad\Rightarrow\quad T(N) = N \log_2 N
+$$
+
+In the splitting demo above, press Split again and watch the total. Every split halves the
+direct-DFT part, which is \\(N^2 / 2^k\\) after \\(k\\) splits, and adds one level of
+combining, which costs \\(N\\). So each level of splitting does \\(N\\) work in total and
+halves the problem size, and there are \\(\log_2 N\\) levels. A direct DFT does \\(N^2\\)
+multiplications instead. For the 1024-point FFT on the Arty A7 that is
+\\(1024^2 = 1{,}048{,}576\\) versus \\(1024 \cdot 10 = 10{,}240\\), about 100 times fewer. Try other sizes
+in the demos and the cost grows like \\(N \log_2 N\\), not \\(N^2\\).
+
+How this maps onto hardware, the R2SDF pipeline, is coming in the next part of this
 write-up.

@@ -1,0 +1,38 @@
+/* Roots of unity demo: sits on the page, in the site's own colors (light and dark) */
+.roots { margin: 2rem 0; font-size: .9rem; line-height: 1.5; }
+.roots button {
+  font: inherit; color: var(--muted); background: none; border: 0; padding: .35rem .45rem;
+  min-height: 2.25rem; cursor: pointer; border-radius: 3px; font-variant-numeric: tabular-nums;
+}
+.roots button:hover { color: var(--ink); }
+.roots button:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+
+.roots-sizes { color: var(--muted); text-align: center; }
+.roots-sizes button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
+
+.roots-svg { display: block; width: 100%; max-width: 22rem; margin: .25rem auto 0; touch-action: manipulation; overflow: visible; }
+.roots-svg line, .roots-svg path, .roots-svg circle { vector-effect: non-scaling-stroke; }
+.roots-axis { stroke: var(--line); stroke-width: 1; fill: none; }
+.roots-ticks line { stroke: var(--muted); stroke-opacity: .4; stroke-width: 1.5; }
+.roots-ticks line.on { stroke: var(--link); stroke-opacity: 1; stroke-width: 2.5; }
+.roots-unit { fill: none; stroke: var(--muted); stroke-width: 1; opacity: .55; }
+.roots-chords line { stroke: var(--muted); stroke-width: 1; stroke-opacity: .45; }
+.roots-chords line.on { stroke: var(--link); stroke-opacity: 1; stroke-width: 1.5; }
+.roots-dot { fill: var(--ink); }
+.roots-dot.on { fill: var(--link); }
+.roots-label text { fill: var(--muted); font-size: .085px; font-family: inherit; }
+.roots-index text { fill: var(--muted); font-size: .08px; font-family: inherit; font-variant-numeric: tabular-nums; stroke: var(--bg); stroke-width: .03px; paint-order: stroke; stroke-linejoin: round; }
+.roots-index text.on { fill: var(--link); }
+
+.roots-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem 1rem; margin-top: .25rem; }
+.roots-steps { display: flex; align-items: center; gap: .1rem; }
+.roots-steps button[aria-current] { color: var(--ink); font-weight: 600; }
+.roots-steps button.past { color: var(--muted); opacity: .6; }
+.roots-arrow { color: var(--line); }
+.roots .roots-square { color: var(--ink); border: 1px solid var(--line); padding: .3rem .9rem; }
+.roots .roots-square:hover { border-color: var(--muted); }
+
+.roots-note { min-height: 3em; max-width: 32rem; margin: .5rem auto 1rem; text-align: center; color: var(--ink); }
+
+.roots figcaption { max-width: 32rem; margin: 1rem auto 0; font-size: .85rem; color: var(--muted); text-align: center; }
+.roots var { font-style: italic; }

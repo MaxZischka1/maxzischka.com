@@ -1,0 +1,26 @@
+/* Recursion demo: same minimal look as the roots-of-unity demo */
+.cut { margin: 2rem 0; font-size: .9rem; line-height: 1.5; }
+.cut button {
+  font: inherit; color: var(--muted); background: none; border: 0; padding: .35rem .45rem;
+  min-height: 2.25rem; cursor: pointer; border-radius: 3px; font-variant-numeric: tabular-nums;
+}
+.cut button:hover:not(:disabled) { color: var(--ink); }
+.cut button:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+.cut button:disabled { opacity: .45; cursor: default; }
+.cut-sizes { color: var(--muted); text-align: center; }
+.cut-sizes button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
+
+.cut-rows { display: grid; gap: 4px; max-width: 34rem; margin: .5rem auto; }
+.cut-row { display: grid; grid-template-columns: minmax(0, 1fr) 3.6rem; gap: .6rem; align-items: center; }
+.cut-boxes { display: flex; gap: 2px; }
+.cut-box {
+  flex: 1 1 0; min-width: 0; height: 1.6rem; display: flex; align-items: center; justify-content: center;
+  font-size: .72rem; color: var(--muted); border: 1px solid var(--muted); border-radius: 2px; overflow: hidden;
+}
+.cut-box.leaf { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.cut-cost { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+
+.cut-controls { display: flex; justify-content: center; gap: .5rem; margin-top: .25rem; }
+.cut-controls .cut-more { color: var(--ink); border: 1px solid var(--line); padding: .3rem .9rem; }
+.cut-note { min-height: 4.5em; max-width: 32rem; margin: .5rem auto 0; text-align: center; color: var(--ink); }
+.cut figcaption { max-width: 32rem; margin: .5rem auto 0; font-size: .85rem; color: var(--muted); text-align: center; }

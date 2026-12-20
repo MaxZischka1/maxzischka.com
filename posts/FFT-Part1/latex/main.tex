@@ -407,8 +407,43 @@ The first says every input still has its $-x$ partner, and the second says that 
 your $N$ inputs always maps them onto only $N/2$ distinct points, so the smaller problems
 have the same structure and we can keep dividing.
 
-\todo{Read the paragraph in depth and think of the ideal visuals for this. Idea: 8 points on
-the unit circle with opposite pairs highlighted, then squaring them onto 4 points.}
+For a concrete case take $N=4$: $\omega_4 = e^{-j2\pi/4} = -j$, so the four points are
+$1, -j, -1, j$. The opposite pairs are $1,-1$ and $-j,j$. Squaring gives $1,-1,1,-1$, only the
+two points $\pm 1$, the 2nd roots of unity. In the polynomial language from before, this is
+$P(x) = E(x^2) + xO(x^2)$ evaluated at all four points, but $E$ and $O$ only ever see
+$x^2 \in \{1,-1\}$, so each needs two evaluations instead of four.
+Figure~\ref{fig:roots} shows $N=8$.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.9]
+    % left: 8th roots of unity with opposite pairs joined
+    \begin{scope}
+      \draw[gray!50] (0,0) circle (1);
+      \foreach \k in {0,1,2,3} { \draw[gray] ({cos(-45*\k)},{sin(-45*\k)}) -- ({cos(-45*(\k+4))},{sin(-45*(\k+4))}); }
+      \foreach \k in {0,...,7} {
+        \fill[blue!60] ({cos(-45*\k)},{sin(-45*\k)}) circle (0.04);
+        \node[font=\scriptsize] at ({1.2*cos(-45*\k)},{1.2*sin(-45*\k)}) {$\k$};
+      }
+      \node[font=\small] at (0,-1.5) {$\omega_8^k$: 4 opposite pairs};
+    \end{scope}
+    % right: squared, 4 points each hit twice
+    \begin{scope}[xshift=3.2cm]
+      \draw[gray!50] (0,0) circle (1);
+      \foreach \k in {0,1,2,3} {
+        \fill[orange] ({cos(-90*\k)},{sin(-90*\k)}) circle (0.05);
+        \pgfmathtruncatemacro{\kk}{\k+4}
+        \node[font=\scriptsize] at ({1.3*cos(-90*\k)},{1.3*sin(-90*\k)}) {$\k=\kk$};
+      }
+      \node[font=\small] at (0,-1.5) {squared: $\omega_4^k$, each hit twice};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Left: the 8th roots of unity, with each point joined to its opposite
+    ($\omega_8^{k+4} = -\omega_8^k$). Right: squaring doubles every angle, so points $k$ and $k+4$
+    land on the same spot and the 8 points fold onto the 4th roots of unity. The interactive
+    version on the website repeats this down to a single point.}
+  \label{fig:roots}
+\end{figure}
 
 With all of this previous knowledge we can now write out the divide-and-conquer algorithm,
 starting with the DFT. The DFT is just our polynomial evaluated at the roots of unity, with
@@ -432,5 +467,30 @@ free:
 This is the same $E(x_i) \pm x_iO(x_i)$ pairing as before, with $x_i = \omega_N^{\,k}$. Each
 level does $N$ work and halves the problem size, so there are $\log_2 N$ levels and the
 total is $O(N\log N)$.
+
+
+\subsection{Why it is $O(N\log N)$}
+Let $T(N)$ be the work for $N$ samples. Two half-size DFTs cost $2T(N/2)$, and combining them
+takes $N/2$ pairs $E \pm \omega O$, about $N$ work:
+\[ T(N) = 2\,T(N/2) + N \quad\Rightarrow\quad T(N) = N\log_2 N. \]
+Table~\ref{tab:levels} shows the splitting for $N=32$. After $k$ splits the direct-DFT part is
+$N^2/2^k$ and the combining part is $kN$ (a size-1 DFT is just the sample, so it is free).
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{rrrrr}
+    splits $k$ & pieces & piece size & direct DFTs $N^2/2^k$ & combining $kN$ \\ \hline
+    0 & 1  & 32 & 1024 & 0   \\
+    1 & 2  & 16 & 512  & 32  \\
+    2 & 4  & 8  & 256  & 64  \\
+    3 & 8  & 4  & 128  & 96  \\
+    4 & 16 & 2  & 64   & 128 \\
+    5 & 32 & 1  & 0    & 160 \\
+  \end{tabular}
+  \caption{Cost of splitting $N=32$ level by level. Fully split, the total is
+    $N\log_2 N = 160$ against $N^2 = 1024$.}
+  \label{tab:levels}
+\end{table}
+For the 1024-point FFT on the Arty A7 that is $1024^2 = 1{,}048{,}576$ versus
+$1024\cdot 10 = 10{,}240$, about 100 times fewer.
 
 \end{document}
