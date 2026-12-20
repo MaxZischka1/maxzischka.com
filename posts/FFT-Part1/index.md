@@ -36,12 +36,12 @@ The FFT ported from the iCE40 to an Arty A7 and grown from 8 to 1024 points.
 
 <video src="freq1.mp4" poster="freq1.jpg" controls playsinline preload="none"></video>
 
-Working well when the tone is at the exact center of a bin.
+Working well when the tone is at the exact center of a bin. When Led Driver block is tuned to the right sensitivity.
 
 <video src="freq2.mp4" poster="freq2.jpg" controls playsinline preload="none"></video>
 
 When the tone isn't at the exact center of a bin, the energy spreads into the
-neighboring bins.
+neighboring bins. Exact trait of a non periodic rectangular window.
 
 ### What's next
 {: .no_toc}
