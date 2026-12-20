@@ -36,206 +36,6 @@
 \bigskip
 
 % =====================================================================
-\section{Introduction and Motivation}
-
-The motivation for this project really comes from two areas; my failed highschool
-project trying to do something very similar and my love for youtube and specifically
-3Blue1Brown.
-
-My school had a very interesting course we could take which introduced us to these
-concepts way more complex than our highschool brains could fathom some notable complex
-projects were ``the Joule Theif'' which took a deep dive into saturating transistors and
-Lenz's law but we just accepted ``inductors hold energy'' and would build the circuits.
-One part of the course was independent study projects, a three month period where you
-would think of an interesting design and then work to build it over that time.
-
-My grade 12 idea, an 8-bit audio equilizer I had thought of over the summer after
-learning how bandpass filters work. I had so much energy to try and make this project
-work and spent lots of nights working it out on breadboard but in the end didn't
-consider needing driving the grounding pins through transistor and instead thought a
-3-bit counter would impead the ground enough. I was pissed and wanted revenge.
-
-Fast forward a year and half and I learn a ton about FPGAs! After my brother introduced
-to probably the best tutorial website in the world HDLBits. I really liked verilog and
-what ``writing hardware'' was about so wanted to do a project.
-
-Over this same period just like a ton of others I had gained an interest in 3Blue1Brown
-and his youtube videos. My favourite series by this point was actually his differential
-equation video which spent 2 videos just on Fourier Analysis but he was probably most
-famous for his fourier transform video at this time. I remember watching it and just
-saying ``huh, I don't get this but the name and visuals are sick'' to be honest it wasn't
-until I watched a couple of lectures by Gilbert Strang I had this general idea and the
-one thing that stuck with me was ``orthgonality'' thats what you are looking for. I will
-spend more time talking about my understanding of this algorithm in a paragraph below.
-ENJOY!
-
-% =====================================================================
-\section{The Fast Fourier Transform (beyong the buzz word)}
-
-As spoken about above the story of the Fourier Transform starts with ``baby face
-Fourier'' trying to solve a math problem describing how heat propagates in 1D, 2D and 3D
-surfaces. During this pursuit he came to the conclusion you could describe any initial
-heat even discountinuous as the sum of sine and cosine functions which would help
-solving these very difficult heat distribution problems.
-
-I have shown below the visuals for 1D heat distribution the two key things to
-understand in the visual below are that the decomposition copied from 3blue1browns
-videos are showing the relationship between the function and its second derivative over
-time AND that this relationship is linear meaning the function $H$ for heat expansion of
-$H(x+y)=H(x)+H(y)$ which is what allows us to use all of those waves added up instead.
-
-Alright so you have heard the proof now lets understand it. There is two aspects which
-I want to explain; the proof Fourier showed in his 1822 paper trying to intuitively get
-at how a person like Fourier goes ``you think we could describe every function as sine
-and cosine'' and then go over how two 1950s mathemticians took this very interesting
-idea and added an additional piece of elegance.
-
-% Static version of the interactive canvas demo (heat-demo.js).
-% Square wave on [0,1]: a0 = 1/2, an = 0.8 sin(n pi/2)/(n pi).
-\begin{figure}[htbp]
-  \centering
-  \begin{tikzpicture}
-    \begin{axis}[
-        width=0.9\linewidth, height=6cm,
-        xmin=0, xmax=1, ymin=-0.1, ymax=1.1,
-        xlabel={$x$}, ylabel={$f_N(x)$},
-        legend pos=north east, legend cell align=left,
-        samples=400, domain=0:1, no markers]
-      \addplot[gray, dashed, thick] coordinates {(0,0.9) (0.5,0.9) (0.5,0.1) (1,0.1)};
-      \addlegendentry{target}
-      \addplot[blue!60] {0.5 + 0.8/pi*cos(deg(pi*x))};
-      \addlegendentry{$N=1$}
-      \addplot[orange] {0.5 + 0.8/pi*(cos(deg(pi*x)) - cos(deg(3*pi*x))/3 + cos(deg(5*pi*x))/5)};
-      \addlegendentry{$N=5$}
-      \addplot[black, thick] {0.5 + 0.8/pi*(cos(deg(pi*x)) - cos(deg(3*pi*x))/3
-          + cos(deg(5*pi*x))/5 - cos(deg(7*pi*x))/7 + cos(deg(9*pi*x))/9
-          - cos(deg(11*pi*x))/11 + cos(deg(13*pi*x))/13 - cos(deg(15*pi*x))/15
-          + cos(deg(17*pi*x))/17 - cos(deg(19*pi*x))/19)};
-      \addlegendentry{$N=19$}
-    \end{axis}
-  \end{tikzpicture}
-  \caption{Fourier decomposition of a square wave: adding cosine terms
-    \(f_N(x) = a_0 + \sum_{n=1}^{N} a_n \cos(n\pi x)\) gets closer to the target.
-    Letting heat spread, each term decays on its own:
-    \(u(x,t) = a_0 + \sum_n a_n \cos(n\pi x)\, e^{-(n\pi)^2 t}\).
-    The interactive version is on the website.}
-  \label{fig:fourier-demo}
-\end{figure}
-
-\subsection{Fourier's heat problem (1807)}
-
-It's 1807 and we are working on the heat expansion problem and after sometime have
-reached an interesting conclusion. To begin we have to imagine a function of heat on a
-metal rode as some time equal to zero. I am a little dot on this heat function who is
-lucky enough to start a local maxima or minima and I need to find out what is about to
-happen to me as time goes on. What attribute am I looking for.
-
-Well just based on where I am standing I know it's not because of my slope as my slope
-is zero and I know I am about to change. Well its because the neighbours to my left and
-right are both a little higher than me I know we are going meet some heat equilibrium
-and my displacement will be a higher temperature, however this will happen as time
-changes. Now put that sentence into an equation
-\todo{heat expansion equation}.
-% Suggested:
-% \begin{equation}
-%   \frac{\partial T}{\partial t} = \alpha \frac{\partial^2 T}{\partial x^2}
-% \end{equation}
-
-Now lets solve this and the best way to try that is with a very easy example and see if
-we can generalize. My easy example choice is $f(x) = x(x-1)^2$ on the interval $[0,1]$. Now
-lets find it second derivative $f(x) = 2x - 1$. % NOTE: f''(x) of x(x-1)^2 is 6x-4
-If we visually show the functions side by
-side, they cannot be propotional by a constant in any way. So if you were a normal
-person like myself you would say this equation looks right but maybe it doesn't work
-for a function like the example we gave guess the math is just wrong. A more keen
-person would probably next ask what a suitable function would be given our example.
-
-Before answering that we now shift our view to the bounds. In this example the bounds
-are at $(0,0)$ and $(1,0)$ and it can be thought that if heat flows to the bounds it is
-attached to the reservoir and as a result the stay at zero forever. Now we have two
-constraints to find a function to work for this equation, a function whose second
-derivative is proportional to the function AND has bounds that allow the statement
-$T(0,t) = T(L,t) = 0$ to be true.
-
-Now with these two hints the keen person may have to do some thinking but may reach the
-conclusion of something like a trigonometric solution after just the first constraints
-of $f(x) = C f''(x)$ but for the second constraint you really need to dig deep into
-testing the trig functions. Here we present our two best guesses expanded over time
-just like the examples over in figure 3. The key different to notes is how sine
-disolves versus cosine and it is obvious to see after looking at the second derivative
-and the bounds it has. After these two constraints we are left with one function. Great
-we found a singular function to agree with our math what good does that do.
-
-\subsection{From one solution to every function}
-
-The third jump is the difference between a keen person and Fourier. For this we aren't
-actually going to use Fourier's connection between power series and fourier series.
-Instead I think its better to frame it using linear algerbra knowledge. In linear
-algebra one key idea is expressing any point as a sum of two vectors. That is in a 2D
-plane you can express any point $P$ as the linear combination of two vectors as long as
-they aren't zero or parrallel.
-
-Now imagine we have all these function that could be 1D temperature functions that
-expand and we are confident about it. We hold two other properties we have found a
-singular function that agrees with our math and intuitive observations AND we know this
-heat dissapation is linear. Now we have some really useful information, the most
-important being that we REALLY like sine functions so what if we try to just express
-every point as a singular vector called $T(x_n)$ on point $x_n$. Now lets say every point
-isn't on the same $xy$ plane but to all a new point you are adding a new dimension. You
-vector as you add each point goes $[x_1]$ to $[x_1, x_2]$ and so on to $[x_1, x_2, \dots, x_n]$.
-
-And now return to what we trying to get out of this, a bunch of sinusodal functions. A
-property which again helps us is the portionality of sine functions:
-\begin{equation}
-  \int_0^1 \sin(m\pi x)\,\sin(n\pi x)\,dx = 0 \qquad (m \neq n).
-\end{equation}
-So connect these points from different areas
-and strech your imagination. Imagine each vector point to be a singular frequecny of a
-sine function. The final function we want to express is in the infinite dimension of
-all of these portional vectors and each frequency brings us a bit closer to the
-infinite dimension point. This is alternative approach to thinking about how Joeseph
-Fourier discovered the Fourier Series. The next paragraph will get into the application
-of this discovery.
-
-\subsection{The Cooley--Tukey FFT}
-
-\aside{Note: This paragraph is more a summary on the youtube video I hyperlink in the paragraph.}
-
-The first way I learned about the Cooley-Tuckey Radix-2 Algorithm was a naive grade 12
-who had learned first about the Fourier Transform and thought what's the big deal we
-take an integral and make it discrete taking away some accuracy and then we an $O(n^2)$
-algorithm apply divide and conquer and have an $O(n\log n)$ algorithm. Whats so famous
-about that. The genuis of this algorithm lies a lot in the ability to take advantage of
-the symetry of the multiplying term to then be allowed to apply a divide and conquer
-algorithm.
-
-Once learning the genius of symettry you can understand how someone could split the
-terms and multiply at the same time instead of splitting first and then multiplying. My
-explaination is a near copy of
-\href{https://www.youtube.com/watch?v=h7apO7q16V0}{Reducible}
-who made a genius visual explaination bridging polynomials and the multiplying term. I
-am about to give the accelerated solution but I highly urge people to watch that video.
-
-To start we won't discuss the FFT and for this entire conversation just think about the
-algorithm as some set of multipliers mutliplying each sample so it is $N$ multiplications for
-$N$ samples. There
-is a great lead up to motivate speed of polynomial multiplication but we will move to
-talking about a mystery 3rd degree polynomial $a_0 + a_1 x + a_2 x^2 + a_3 x^3$. Now our goal is to find
-the 4 coeffecients that represent this mystery polynomial. What is the most basic approach to do this? Well
-if it was a 1st degree polymial my approach would be to plug in two points and and I would get the slope of the polynomial
-so lets do that here. We can sample 4 points P(x1), P(x2), P(x3) and P(x4) 
-
-
-\todo{continue here}
-
-\subsection{What's next}
-
-A full write-up of this project is coming soon. For now, check out the
-\href{https://github.com/MaxZischka1/FastFourierTransformProject}{GitHub repo} and my
-\href{https://x.com/MaxZischka1/status/2121126179226927585}{post on X}, which show where the
-project stands right now.
-
-% =====================================================================
 \section{Current state}
 
 \subsection{Arty A7 (1024-point FFT)}
@@ -244,10 +44,10 @@ project stands right now.
   \centering
   \includegraphics[width=0.85\linewidth]{arty-a7-build.jpg}
   \caption{Arty A7 build with the MAX9814 mic, band-pass filter, Arty A7 FPGA board and
-    8x8 LED matrix labeled.}
+    $8\times 8$ LED matrix labeled.}
 \end{figure}
 
-The FFT ported from the iCE40 to an Arty A7 and grown from 8 to 1024 points. Test
+The FFT was ported from the iCE40 to an Arty A7 and grown from 8 to 1024 points. Test
 tones from 550 to 2260 Hz play one at a time, then sweep through all of them. The
 bins are grouped into 8 log-spaced bands, one per LED column
 (\href{https://maxzischka.com/posts/FFT-Part1/arty-a7-demo.mp4}{demo video}).
@@ -262,11 +62,375 @@ bins are grouped into 8 log-spaced bands, one per LED column
 \end{figure}
 
 % Videos can't go in a PDF; they are linked to the website copies.
-Working well when the tone is at the exact center of a bin
+It works well when the tone is at the exact center of a bin
 (\href{https://maxzischka.com/posts/FFT-Part1/freq1.mp4}{video 1}).
 
 When the tone isn't at the exact center of a bin, the energy spreads into the
 neighboring bins
 (\href{https://maxzischka.com/posts/FFT-Part1/freq2.mp4}{video 2}).
+
+\subsection{What's next}
+
+A full write-up of the hardware is coming soon. For now, check out the
+\href{https://github.com/MaxZischka1/FastFourierTransformProject}{GitHub repo} and my
+\href{https://x.com/MaxZischka1/status/2121126179226927585}{post on X}, which show where the
+project stands right now.
+
+
+% =====================================================================
+\section{Introduction and motivation}
+
+The motivation for this project really comes from two places: my failed high school
+project trying to do something very similar, and my love for YouTube, specifically
+3Blue1Brown.
+
+My school had a very interesting course that introduced us to concepts way more complex
+than our high school brains could fathom. One notable project was ``the Joule Thief'',
+which took a deep dive into saturating transistors and Lenz's law, but we just accepted
+``inductors hold energy'' and built the circuits. One part of the course was independent
+study projects: a three-month period where you would think of an interesting design and
+then work to build it.
+
+My grade 12 idea was an 8-bit audio equalizer I had thought of over the summer after
+learning how bandpass filters work. I had so much energy for this project and spent lots
+of nights working it out on a breadboard, but in the end I didn't consider that the
+ground pins needed to be driven through transistors, and instead thought a 3-bit counter
+could handle the ground current on its own. I was pissed and wanted revenge.
+
+Fast forward a year and a half and I learned a ton about FPGAs, after my brother
+introduced me to probably the best tutorial website in the world, HDLBits. I really liked
+Verilog and what ``writing hardware'' was about, so I wanted to do a project.
+
+Over the same period, just like a ton of others, I had gotten into 3Blue1Brown's videos.
+My favourite series was actually his differential equations series, which spent 2 videos
+just on Fourier analysis, though he was probably most famous at the time for his Fourier
+transform video. I remember watching it and saying ``huh, I don't get this, but the name
+and visuals are sick''. To be honest, it wasn't until I watched a couple of lectures by
+Gilbert Strang that I got the general idea, and the one thing that stuck with me was
+``orthogonality'': that's what you are looking for. I'll talk more about my understanding
+of the algorithm below. ENJOY!
+
+% =====================================================================
+\section{The Fast Fourier Transform (beyond the buzzword)}
+
+The story of the Fourier transform starts with ``baby face Fourier''
+trying to solve a math problem describing how heat spreads through 1D, 2D and 3D
+objects. Along the way he concluded that you could describe any initial heat, even a
+discontinuous one, as a sum of sine and cosine functions, which made these very
+difficult heat problems solvable.
+
+Figure~\ref{fig:fourier-demo} shows heat on a 1D rod, inspired by 3Blue1Brown's videos.
+There are two things to take from it. First, any starting temperature can be built by
+adding up sine waves. Second, the heat equation is linear: if $H$ is ``let heat flow for
+a while'', then $H(f + g) = H(f) + H(g)$. That is what lets us let each wave decay on its
+own and add the results back up, instead of solving for the whole shape at once.
+
+Now let's understand why this works. There are two parts I want to explain: the argument
+Fourier made in his 1822 work, trying to get at how someone like Fourier goes ``you think
+we could describe every function with sines and cosines?'', and then how two
+mathematicians in 1965 took this idea and added another piece of elegance.
+
+% Static version of the interactive canvas demo (heat-demo.js).
+% Hot block on [0.3,0.7], ends held at 0: bn = 4 cos(0.3 n pi)/(n pi) for odd n, 0 for even n.
+% \bterm{n} is one sine term bn sin(n pi x).
+\newcommand{\bterm}[1]{4/(#1*pi)*cos(deg(0.3*#1*pi))*sin(deg(#1*pi*x))}
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.9\linewidth, height=6cm,
+        xmin=0, xmax=1, ymin=-0.2, ymax=1.25,
+        xlabel={$x$}, ylabel={$f_N(x)$},
+        legend pos=north east, legend cell align=left,
+        samples=400, domain=0:1, no markers]
+      \addplot[gray, dashed, thick] coordinates {(0,0) (0.3,0) (0.3,1) (0.7,1) (0.7,0) (1,0)};
+      \addlegendentry{target}
+      \addplot[blue!60] {\bterm{1}};
+      \addlegendentry{$N=1$}
+      \addplot[orange] {\bterm{1} + \bterm{3} + \bterm{5}};
+      \addlegendentry{$N=5$}
+      \addplot[black, thick] {\bterm{1} + \bterm{3} + \bterm{5} + \bterm{7} + \bterm{9}
+          + \bterm{11} + \bterm{13} + \bterm{15} + \bterm{17} + \bterm{19}};
+      \addlegendentry{$N=19$}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Fourier decomposition of a hot block on a rod whose ends are held at 0:
+    adding sine terms \(f_N(x) = \sum_{n=1}^{N} b_n \sin(n\pi x)\) gets closer to the target
+    (the even terms are 0 for this shape).
+    Letting heat spread, each term decays on its own:
+    \(u(x,t) = \sum_n b_n \sin(n\pi x)\, e^{-(n\pi)^2 t}\).
+    The interactive version is on the website.}
+  \label{fig:fourier-demo}
+\end{figure}
+
+\subsection{Fourier's heat problem (1807)}
+
+It's 1807 and we are working on the heat problem. To begin, imagine the temperature along
+a metal rod at time zero as a function. I am a little dot on this function who is lucky
+enough to start at a local maximum or minimum, and I need to find out what is about to
+happen to me as time goes on. What attribute am I looking for?
+
+Based on where I am standing, I know it's not my slope, because my slope is zero and I
+know I am about to change. It's because my neighbours to the left and right are both a
+little hotter than me: we are going to move toward equilibrium, so my temperature will
+rise as time goes on.\footnote{This is the local minimum case. At a local maximum my neighbors
+are both a little cooler than me, so the same argument runs in reverse and my temperature falls.} How fast depends on how much hotter my neighbours are than me,
+which is exactly the curvature, the second derivative. Put that sentence into an
+equation and you get the heat equation:
+\begin{equation}
+  \frac{\partial T}{\partial t} = \alpha \frac{\partial^2 T}{\partial x^2}
+\end{equation}
+
+Now let's solve it, and the best way to start is with a very easy example and see if we
+can generalize. My easy example is $f(x) = x(x-1)^2$ on the interval $[0,1]$. Its second
+derivative is $f''(x) = 6x - 4$. If we show the two functions side by side, there is no
+way they are proportional by a constant. So if you were a normal person like me, you
+would say the equation looks right but maybe doesn't work for a function like this, and
+guess the math is just wrong. A keener person would next ask what function would work.
+
+Before answering that, shift your view to the boundaries. In this example the ends are at
+$(0,0)$ and $(1,0)$, and you can think of each end as attached to a reservoir, so any heat
+that flows there disappears and the ends stay at zero forever. Now we have two
+constraints: a function whose second derivative is proportional to the function itself,
+AND whose values at the ends satisfy $T(0,t) = T(L,t) = 0$.
+
+With these two hints, the keen person might think for a while and reach a trigonometric
+function from the first constraint alone, $f(x) = C f''(x)$, since both sine and cosine
+satisfy it. The second constraint decides between them: $\cos(\pi x)$ is 1 at $x = 0$, so
+it breaks the boundary condition, while $\sin(\pi x)$ is 0 at both ends. After these two
+constraints we are left with one kind of function, $\sin(n\pi x)$. Great, we found a
+function that agrees with our math. What good does that do?
+
+\subsection{From one solution to every function}
+
+The third jump is the difference between a keen person and Fourier. We aren't going to
+use Fourier's own connection between power series and Fourier series. Instead, I think
+it's better framed with linear algebra. One key idea in linear algebra is expressing any
+point as a combination of vectors: in a 2D plane you can write any point $P$ as a linear
+combination of two vectors, as long as they aren't zero or parallel.
+
+Now imagine all the functions that could be temperatures along our rod. We hold two
+properties: we have found a function that agrees with our math and our intuition, AND we
+know heat flow is linear. The most important takeaway is that we REALLY like sine
+functions. So what if we express a temperature function as a vector, with one entry for
+the temperature $T(x_n)$ at each point $x_n$? Each new point adds a new dimension: the
+vector grows from $[T(x_1)]$ to $[T(x_1), T(x_2)]$ and on to $[T(x_1), T(x_2), \dots, T(x_n)]$.
+
+Now return to what we are trying to get: a bunch of sine functions. The property that
+helps us here is the orthogonality of sine functions:
+\begin{equation}
+  \int_0^1 \sin(m\pi x)\,\sin(n\pi x)\,dx = 0 \qquad (m \neq n).
+\end{equation}
+So connect these ideas and stretch your imagination. Imagine each sine frequency as one
+direction in this space, at right angles to all the others. The function we want to
+express is a point in the infinite-dimensional space spanned by all of these orthogonal
+directions, and each frequency we add brings us a bit closer to it. This is an
+alternative way to think about how Joseph Fourier discovered the Fourier series. The next
+section gets into how it is computed fast.
+
+\subsection{The Cooley--Tukey FFT}
+
+\aside{Note: This section mostly summarizes the YouTube video linked below.}
+
+When I first learned about the Cooley--Tukey radix-2 algorithm, I was a naive grade 12
+student who had just learned about the Fourier transform. I thought: what's the big deal?
+We take an integral and make it discrete, losing some accuracy, then take an $O(N^2)$
+algorithm, apply divide and conquer, and get an $O(N\log N)$ algorithm. What's so famous
+about that? The genius of the algorithm lies in taking advantage of the symmetry of the
+multiplying term, which is what allows divide and conquer in the first place.
+
+Once you see the symmetry, you can understand how someone could split the terms and
+multiply at the same time, instead of splitting first and then multiplying. My
+explanation closely follows
+\href{https://www.youtube.com/watch?v=h7apO7q16V0}{Reducible's video},
+which bridges polynomials and the multiplying term with a brilliant visual explanation.
+I'm about to give the accelerated version, but I highly recommend watching that video.
+
+To start, we won't discuss the FFT. For this whole section, just think of the algorithm
+as a set of multipliers multiplying each sample, so it is $N$ multiplications for $N$
+samples. There is a great lead-up motivating the speed of polynomial multiplication, but
+we will move on to a mystery 4th degree polynomial $a_0 + a_1 x + a_2 x^2 + a_3 x^3 + a_4 x^4$.
+Our goal is to find the 5 coefficients that represent it. What is the most basic way to
+do this? For a 1st degree polynomial, I would plug in two points and get the slope, so
+let's do the same here. We can sample 5 points $P(x_1)$, $P(x_2)$, $P(x_3)$, $P(x_4)$ and
+$P(x_5)$, and from those 5 points form a system of 5 equations with 5 unknowns, which can
+be written as a matrix equation:
+\[
+\begin{bmatrix}
+1 & x_1 & x_1^2 & x_1^3 & x_1^4 \\
+1 & x_2 & x_2^2 & x_2^3 & x_2^4 \\
+1 & x_3 & x_3^2 & x_3^3 & x_3^4 \\
+1 & x_4 & x_4^2 & x_4^3 & x_4^4 \\
+1 & x_5 & x_5^2 & x_5^3 & x_5^4
+\end{bmatrix}
+\begin{bmatrix}
+a_0 \\ a_1 \\ a_2 \\ a_3 \\ a_4
+\end{bmatrix}
+=
+\begin{bmatrix}
+P(x_1) \\ P(x_2) \\ P(x_3) \\ P(x_4) \\ P(x_5)
+\end{bmatrix}
+\]
+
+
+Now, to solve this matrix we can use some fancy techniques to bring the computational
+complexity down to $O(N^2)$, but that is as good as it gets. How can we make this more
+efficient? To go back to our example, take the polynomial $P(x) = 1 + x^4$. If we plot this
+function and think about our goal of needing 5 inputs, we can notice that getting the
+function's output at $x = 2$ also gives us the output at $x = -2$, taking advantage of
+symmetry. This means we can pick 5 inputs, say $\{1, 2, -2, 3, -3\}$, and get the outputs
+$\{2, 17, 17, 82, 82\}$, and all of a sudden the points come in pairs that we can combine to
+get our resulting coefficients. For our example above, we take the matrix of this 4th degree
+polynomial:
+
+\textbf{Matrix for inputs $\{1, 2, -2, 3, -3\}$}
+\[
+\begin{bmatrix}
+1 & 1 & 1 & 1 & 1 \\
+1 & 2 & 4 & 8 & 16 \\
+1 & -2 & 4 & -8 & 16 \\
+1 & 3 & 9 & 27 & 81 \\
+1 & -3 & 9 & -27 & 81
+\end{bmatrix}
+\begin{bmatrix}
+a_0 \\ a_1 \\ a_2 \\ a_3 \\ a_4
+\end{bmatrix}
+=
+\begin{bmatrix}
+2 \\ 17 \\ 17 \\ 82 \\ 82
+\end{bmatrix}
+\]
+\textbf{Even outputs}
+\[
+\begin{bmatrix}
+1 & 4 & 16 \\
+1 & 9 & 81
+\end{bmatrix}
+\begin{bmatrix}
+a_0 \\ a_2 \\ a_4
+\end{bmatrix}
+=
+\begin{bmatrix}
+17 \\ 82
+\end{bmatrix}
+\]
+\textbf{Odd outputs}
+\[
+\begin{bmatrix}
+1 & 4 \\
+1 & 9
+\end{bmatrix}
+\begin{bmatrix}
+a_1 \\ a_3
+\end{bmatrix}
+=
+\begin{bmatrix}
+0 \\ 0
+\end{bmatrix}
+\]
+
+As we can see from the matrix, the overlap of even and odd values is clear. The even
+coefficients are identical and the odd ones are just sign flips. Now if we manipulate these
+matrices, we can take the rows with inputs $2$ and $-2$ and add them together, for reasons
+that will be obvious in a moment. This gives $2E(2)$, where $E(x) = a_0 + a_2x^2 + a_4x^4$
+is the even part. We can also subtract them to get $2 \cdot 2 \cdot O(2)$, where
+$O(x) = a_1 + a_3x^2$ is the odd part, so we divide by 4 to get $O(2)$.
+\begin{align*}
+  \text{row}(2) + \text{row}(-2):&\quad 2a_0 + 8a_2 + 32a_4 = 34
+    &&\Rightarrow\quad a_0 + 4a_2 + 16a_4 = 17 \\
+  \text{row}(2) - \text{row}(-2):&\quad 4a_1 + 16a_3 = 0
+    &&\Rightarrow\quad a_1 + 4a_3 = 0
+\end{align*}
+
+And then again with inputs $3$ and $-3$, but this time we divide by 6 for the odd part.
+\begin{align*}
+  \text{row}(3) + \text{row}(-3):&\quad 2a_0 + 18a_2 + 162a_4 = 164
+    &&\Rightarrow\quad a_0 + 9a_2 + 81a_4 = 82 \\
+  \text{row}(3) - \text{row}(-3):&\quad 6a_1 + 54a_3 = 0
+    &&\Rightarrow\quad a_1 + 9a_3 = 0
+\end{align*}
+
+From the subtraction operations we see two equations with only $a_1$ and $a_3$
+coefficients, so we can form a system of two equations and two unknowns from that:
+\[
+\begin{bmatrix} 1 & 4 \\ 1 & 9 \end{bmatrix}
+\begin{bmatrix} a_1 \\ a_3 \end{bmatrix}
+=
+\begin{bmatrix} 0 \\ 0 \end{bmatrix}
+\quad\Rightarrow\quad a_1 = a_3 = 0.
+\]
+
+Knowing the odd coefficients $a_1$ and $a_3$ map to zero, we can take the equation from the
+$x = 1$ input, which reduces to $a_0 + a_2 + a_4 = 2$, along with the two equations having
+only even coefficients, and get a system of three equations and three unknowns:
+\[
+\begin{bmatrix}
+1 & 1 & 1 \\
+1 & 4 & 16 \\
+1 & 9 & 81
+\end{bmatrix}
+\begin{bmatrix} a_0 \\ a_2 \\ a_4 \end{bmatrix}
+=
+\begin{bmatrix} 2 \\ 17 \\ 82 \end{bmatrix}
+\quad\Rightarrow\quad a_0 = 1,\; a_2 = 0,\; a_4 = 1,
+\]
+which is exactly $P(x) = 1 + x^4$.
+
+So let's step back and understand what we did. We had some polynomial
+$P(x) = a_0 + a_1x + a_2x^2 + a_3x^3 + a_4x^4$ and wanted to find its coefficients. From
+seeing the matrix we took our inputs and saw that adding gives $P(x) + P(-x) = 2E(x)$, and
+subtracting gives $P(x) - P(-x) = 2xO(x)$, where $E$ and $O$ are built from the even and odd
+coefficients of the polynomial. Now with a little bit of inferring we can say
+\[
+  P(x) = (a_0 + a_2x^2 + a_4x^4) + x(a_1 + a_3x^2) = E(x) + xO(x).
+\]
+This maps directly to what our matrix was showing, and it agrees with the signs in the
+$P(x) - P(-x)$ equation from before. From these formulas we divided the problem into its
+respective coefficients and solved a $2\times 2$ and a $3\times 3$ matrix instead of a
+$5\times 5$.
+
+Now why were we able to do this? We took advantage of $x$ and $-x$ reusing the same even
+terms and only flipping the sign of the odd terms, so we could apply
+$E(x_i) + x_iO(x_i)$ and $E(x_i) - x_iO(x_i)$, cleanly separate even and odd, and finally
+solve an easier problem. This works for one division, but how can we keep dividing and make
+our problem easier each time? $E$ and $O$ are really polynomials in $x^2$, and squares are
+all positive, so they no longer come in $\pm$ pairs. Well, the beauty of the FFT, I think,
+is in this intersection: the overlap of the complex exponential $e^{j\theta}$ and the ideal
+symmetry for our case. Let $\omega_N = e^{-j2\pi/N}$, the $N$ points evenly spaced around
+the unit circle. They have the two properties we need:
+\begin{equation}
+  \omega_N^{\,k+N/2} = -\omega_N^{\,k}
+  \qquad\text{and}\qquad
+  \left(\omega_N^{\,k}\right)^2 = \omega_{N/2}^{\,k}.
+\end{equation}
+The first says every input still has its $-x$ partner, and the second says that squaring
+your $N$ inputs always maps them onto only $N/2$ distinct points, so the smaller problems
+have the same structure and we can keep dividing.
+
+\todo{Read the paragraph in depth and think of the ideal visuals for this. Idea: 8 points on
+the unit circle with opposite pairs highlighted, then squaring them onto 4 points.}
+
+With all of this previous knowledge we can now write out the divide-and-conquer algorithm,
+starting with the DFT. The DFT is just our polynomial evaluated at the roots of unity, with
+the samples $x[n]$ as the coefficients:
+\begin{equation}
+  X[k] = \sum_{n=0}^{N-1} x[n]\,\omega_N^{\,nk}.
+\end{equation}
+Splitting into even and odd samples, and using $\omega_N^{\,2mk} = \omega_{N/2}^{\,mk}$:
+\begin{align}
+  X[k] &= \sum_{m=0}^{N/2-1} x[2m]\,\omega_{N/2}^{\,mk}
+        \;+\; \omega_N^{\,k} \sum_{m=0}^{N/2-1} x[2m+1]\,\omega_{N/2}^{\,mk} \\
+       &= E[k] + \omega_N^{\,k}\,O[k],
+\end{align}
+where $E[k]$ and $O[k]$ are each a DFT of size $N/2$. Because $E$ and $O$ repeat every
+$N/2$ and $\omega_N^{\,k+N/2} = -\omega_N^{\,k}$, the second half of the outputs comes for
+free:
+\begin{align}
+  X[k]         &= E[k] + \omega_N^{\,k}\,O[k], \\
+  X[k + N/2]   &= E[k] - \omega_N^{\,k}\,O[k], \qquad k = 0, \dots, N/2 - 1.
+\end{align}
+This is the same $E(x_i) \pm x_iO(x_i)$ pairing as before, with $x_i = \omega_N^{\,k}$. Each
+level does $N$ work and halves the problem size, so there are $\log_2 N$ levels and the
+total is $O(N\log N)$.
 
 \end{document}

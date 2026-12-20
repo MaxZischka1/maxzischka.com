@@ -3,15 +3,20 @@ layout: post
 title: Post title
 date: 2026-01-01
 code: https://github.com/MaxZischka1/your-repo   # optional, delete the line if there's no repo
+description: One sentence for search results and link previews.
 math: true                                     # optional, turns on LaTeX math
+# subtitle: McGill Rocket Team                 # optional, shown after the date
+# status: In progress                          # optional, shown after the date and in the Writing list
+# image: /posts/your-post-name/photo.jpg       # optional, preview image when the link is shared
 # css: [demo.css]                              # optional, extra stylesheets in this folder
 # js: [demo.js]                                # optional, extra scripts in this folder
 ---
 
 <!--
 NEW POST: copy this whole folder to posts/your-post-name/ (no leading underscore,
-folders starting with _ are not published), put your images next to index.md,
-then add a line for it at the top of writing.html. Push, and GitHub Pages builds it.
+folders starting with _ are not published) and put your images next to index.md.
+The Writing page and RSS feed pick the post up automatically from its front matter.
+Push, and GitHub Pages builds it.
 
 Write normally. Leave a blank line between paragraphs and wrap lines wherever you
 like, since a single newline does not start a new paragraph.

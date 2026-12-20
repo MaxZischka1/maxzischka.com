@@ -1,5 +1,7 @@
 # GitHub Pages builds this site with Jekyll on every push to main.
-# Existing .html pages without front matter are copied through unchanged.
+title: Max Zischka
+description: Electrical engineering student writing about FPGA, radio and PCB projects.
+url: https://maxzischka.com
 markdown: kramdown
 kramdown:
   input: GFM
@@ -8,3 +10,4 @@ exclude:
   - README.md
   - .DS_Store
   - posts/FFT-Part1/latex
+  - run_local.sh

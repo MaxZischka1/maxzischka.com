@@ -1,21 +1,22 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Projects - Max Zischka</title><link rel="stylesheet" href="/style.css"></head>
-<body><main>
-<nav><a href="/">Home</a><a href="/writing">Writing</a><a href="/projects" aria-current="page">Projects</a><a href="/contact">Contact</a></nav>
+---
+layout: default
+title: Projects
+nav: projects
+description: FPGA, radio, PCB and reverse engineering projects by Max Zischka.
+---
 <h1>Projects</h1>
 <ul>
 <li><strong>LoRa demodulator.</strong> A long-term project to build a LoRa demodulator, starting in software and working toward an FPGA.
 <ul>
-<li><a href="/posts/FFT-Part1/#current-state">Audio equalizer (1024-point R2SDF FFT)</a>: a radix-2 single-path delay feedback FFT in SystemVerilog, started as 8 points on an iCE40 UP5K and now 1024 points on an Arty A7. It is the first building block toward the end goal: a LoRa demodulator on the FPGA with 10/100 Ethernet.</li>
+<li><a href="/posts/FFT-Part1/#current-state">Audio spectrum analyzer (1024-point R2SDF FFT)</a>: a radix-2 single-path delay feedback FFT in SystemVerilog, started as 8 points on an iCE40 UP5K and now 1024 points on an Arty A7. It is the first building block toward the end goal: a LoRa demodulator on the FPGA with 10/100 Ethernet.</li>
 </ul></li>
-<li><strong>McGill Rocket Team stuff.</strong> My work on the radio sub-team of the team's avionics group.
+<li><strong>McGill Rocket Team.</strong> My work on the radio sub-team of the team's avionics group.
 <ul>
 <li><a href="/posts/ground-station/">Ground station board</a>: the replacement for the ground station that overheated at Launch Canada: an STM32 board linking the rocket (CAN), the ground PC (Ethernet) and the SX1262 radio (SPI), designed in Altium.</li>
 <li><a href="/posts/gnu-radio/">GFSK demodulator (GNU Radio)</a>: a software-defined radio receive chain in GNU Radio with Python golden models, aiming for a more configurable radio than the black-box LoRa modules we fly now.</li>
 </ul></li>
-<li><strong><a href="/posts/asic-netlist/">ASIC netlist recovery</a>.</strong> A Python pipeline that recovers structure from an unknown ASIC netlist, built for Jane Street's reverse engineering challenge.</li>
+<li><strong><a href="/posts/asic-netlist/">Reverse engineering Jane Street's ASIC puzzle</a>.</strong> A Python pipeline and hand circuit analysis that recover how an unknown ASIC works, from its GDS layout up to the input that triggers success.</li>
 <li><strong><a href="/posts/tree-planting/">Tree-planting crew tools</a>.</strong> A shovel-mounted tree logger, crew tracking software and an offline LoRa radio mesh, based on my own planting experience.</li>
-<li><strong><a href="/files/highschool-design-engineering-report.pdf">Highschool Design Engineering Report</a>.</strong> Some really cool electronics projects I did from grade 10 to 12 of high school with <a href="http://darcy.rsgc.on.ca/">darcy.rsgc.on.ca</a>.</li>
+<li><strong><a href="/files/highschool-design-engineering-report.pdf">High school design engineering report</a>.</strong> Electronics projects I did from grade 10 to 12 in the <a href="https://darcy.rsgc.on.ca/">RSGC design engineering program</a>.</li>
 </ul>
 <p>More code is on <a href="https://github.com/MaxZischka1">GitHub</a>.</p>
-</main></body></html>

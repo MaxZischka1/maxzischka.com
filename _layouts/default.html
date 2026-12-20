@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{%- if page.title and page.nav != "home" %}{% capture full_title %}{{ page.title }} - {{ site.title }}{% endcapture %}{% else %}{% assign full_title = site.title %}{% endif %}
+{%- assign description = page.description | default: site.description %}
+{%- assign image = page.image | default: "/images/headshot-square.jpg" %}
+<title>{{ full_title }}</title>
+<meta name="description" content="{{ description | escape }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:title" content="{{ page.title | default: site.title | escape }}">
+<meta property="og:description" content="{{ description | escape }}">
+<meta property="og:url" content="{{ page.url | absolute_url }}">
+<meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
+<meta property="og:image" content="{{ image | absolute_url }}">
+<meta name="twitter:card" content="{% if page.image %}summary_large_image{% else %}summary{% endif %}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="/feed.xml">
+<link rel="stylesheet" href="/style.css">
+{%- for href in page.css %}<link rel="stylesheet" href="{{ href }}">{% endfor %}
+{%- if page.math %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+{%- endif %}
+</head>
+<body><main{% if page.layout == "post" %} class="post"{% endif %}>
+<nav aria-label="Site">
+{%- assign links = "home:/:Home,writing:/writing:Writing,projects:/projects:Projects,contact:/contact:Contact" | split: "," %}
+{%- for link in links %}{% assign l = link | split: ":" %}<a href="{{ l[1] }}"{% if page.nav == l[0] %} aria-current="page"{% endif %}>{{ l[2] }}</a>{% endfor %}
+</nav>
+{{ content }}
+</main>
+{%- for src in page.js %}<script src="{{ src }}" defer></script>{% endfor %}
+</body></html>
