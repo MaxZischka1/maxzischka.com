@@ -18,6 +18,7 @@ js: [heat-demo.js, fft-demo.js, split-demo.js]
 ## Current state
 
 ### Arty A7 (1024-point FFT)
+{: .no_toc}
 
 ![Arty A7 build with the MAX9814 mic, band-pass filter, Arty A7 FPGA board and 8x8 LED matrix labeled](arty-a7-build.jpg)
 
@@ -28,6 +29,7 @@ tones from 550 to 2260 Hz play one at a time, then sweep through all of them. Th
 bins are grouped into 8 log-spaced bands, one per LED column.
 
 ### iCE40 UP5K (8-point FFT)
+{: .no_toc}
 
 ![Breadboard with a MAX9814 mic amp, Sallen-Key low-pass filter, MCP3201 12-bit ADC, iCE40 UP5K FPGA, and 2N3904 common-cathode drivers](breadboard.jpg)
 
@@ -41,6 +43,7 @@ When the tone isn't at the exact center of a bin, the energy spreads into the
 neighboring bins.
 
 ### What's next
+{: .no_toc}
 
 A full write-up of the hardware is coming soon. For now, check out the
 [GitHub repo](https://github.com/MaxZischka1/FastFourierTransformProject) and my
@@ -79,7 +82,7 @@ Gilbert Strang that I got the general idea, and the one thing that stuck with me
 "orthogonality": that's what you are looking for. I'll talk more about my understanding
 of the algorithm below. ENJOY!
 
-## The Fast Fourier Transform (beyond the buzzword)
+## Math behind Fourier Transform and Fast Fourier Transform (lots of rambling)
 
 As mentioned above, the story of the Fourier transform starts with "baby face Fourier"
 trying to solve a math problem describing how heat spreads through 1D, 2D and 3D
@@ -118,6 +121,7 @@ mathematicians in 1965 took this idea and added another piece of elegance.
 </section>
 
 ### Fourier's heat problem (1807)
+{: .no_toc}
 
 It's 1807 and we are working on the heat problem. To begin, imagine the temperature along
 a metal rod at time zero as a function. I am a little dot on this function who is lucky
@@ -157,6 +161,7 @@ After these two constraints we are left with one kind of function, \\(\sin(n\pi 
 Great, we found a function that agrees with our math. What good does that do?
 
 ### From one solution to every function
+{: .no_toc}
 
 The third jump is the difference between a keen person and Fourier. We aren't going to
 use Fourier's own connection between power series and Fourier series. Instead, I think
@@ -186,6 +191,7 @@ alternative way to think about how Joseph Fourier discovered the Fourier series.
 section gets into how it is computed fast.
 
 ### The Cooley-Tukey FFT
+{: .no_toc}
 
 Note: This section mostly summarizes the YouTube video linked below.
 {: .aside}
@@ -228,6 +234,16 @@ $$
 \begin{bmatrix} P(x_1) \\ P(x_2) \\ P(x_3) \\ P(x_4) \\ P(x_5) \end{bmatrix}
 $$
 
+Now, to solve this matrix we can use some fancy techniques to bring the computational
+complexity down to \\(O(n^2)\\), but that is as good as it gets. How can we make this more
+efficient? To go back to our example, take the polynomial \\(P(x) = 1 + x^4\\). If we plot this
+function and think about our goal of needing 5 inputs, we can notice that getting the
+function's output at \\(x = 2\\) also gives us the output at \\(x = -2\\), taking advantage of
+symmetry. This means we can pick 5 inputs, say \\(\{1, 2, -2, 3, -3\}\\), and get the outputs
+\\(\{2, 17, 17, 82, 82\}\\), and all of a sudden the points come in pairs that we can combine to
+get our resulting coefficients. For our example above, we take the matrix of this 4th degree
+polynomial:
+
 **Matrix for inputs \\(\{1, 2, -2, 3, -3\}\\)**
 
 $$
@@ -243,31 +259,7 @@ $$
 \begin{bmatrix} 2 \\ 17 \\ 17 \\ 82 \\ 82 \end{bmatrix}
 $$
 
-**Even outputs**
-
-$$
-\begin{bmatrix}
-1 & 4 & 16 \\
-1 & 9 & 81
-\end{bmatrix}
-\begin{bmatrix} a_0 \\ a_2 \\ a_4 \end{bmatrix}
-=
-\begin{bmatrix} 17 \\ 82 \end{bmatrix}
-$$
-
-**Odd outputs**
-
-$$
-\begin{bmatrix}
-1 & 4 \\
-1 & 9
-\end{bmatrix}
-\begin{bmatrix} a_1 \\ a_3 \end{bmatrix}
-=
-\begin{bmatrix} 0 \\ 0 \end{bmatrix}
-$$
-
-As we can see from the matrices, the overlap of even and odd values is clear. The even
+As we can see from the matrix, the overlap of even and odd values is clear. The even
 coefficients are identical and the odd ones are just sign flips. Now if we manipulate
 these matrices, we can take the rows with inputs \\(2\\) and \\(-2\\) and add them together,
 for reasons that will be obvious in a moment. This gives \\(2E(2)\\), where
@@ -303,7 +295,7 @@ $$
 \quad\Rightarrow\quad a_1 = a_3 = 0
 $$
 
-Knowing the odd coefficients \\(a_1\\) and \\(a_3\\) are zero, we can take the equation from
+Knowing the odd coefficients \\(a_1\\) and \\(a_3\\) map to zero, we can take the equation from
 the \\(x = 1\\) input, which reduces to \\(a_0 + a_2 + a_4 = 2\\), along with the two
 equations having only even coefficients, and get a system of three equations and three
 unknowns:
@@ -323,29 +315,29 @@ $$
 which is exactly \\(P(x) = 1 + x^4\\).
 
 So let's step back and understand what we did. We had some polynomial
-\\(P(x) = a_0 + a_1x + a_2x^2 + a_3x^3 + a_4x^4\\) and wanted its coefficients. Adding the
-rows for \\(x\\) and \\(-x\\) gives \\(P(x) + P(-x) = 2E(x)\\), and subtracting gives
-\\(P(x) - P(-x) = 2xO(x)\\), where \\(E\\) and \\(O\\) are built from the even and odd
-coefficients. So
+\\(P(x) = a_0 + a_1x + a_2x^2 + a_3x^3 + a_4x^4\\) and wanted to find its coefficients. From
+seeing the matrix we took our inputs and saw that adding gives \\(P(x) + P(-x) = 2E(x)\\), and
+subtracting gives \\(P(x) - P(-x) = 2xO(x)\\), where \\(E\\) and \\(O\\) are built from the even and
+odd coefficients of the polynomial. Now with a little bit of inferring we can say
 
 $$
 P(x) = (a_0 + a_2x^2 + a_4x^4) + x(a_1 + a_3x^2) = E(x) + xO(x)
 $$
 
-which is exactly what the matrices were showing. We split the problem by coefficient and
-solved a \\(2\times 2\\) and a \\(3\times 3\\) system instead of a \\(5\times 5\\).
+This maps directly to what our matrix was showing, and it agrees with the signs in the
+\\(P(x) - P(-x)\\) equation from before. From these formulas we divided the problem into its
+respective coefficients and solved a \\(2\times 2\\) and a \\(3\times 3\\) matrix instead of a
+\\(5\times 5\\).
 
-### Why the roots of unity make it keep working
-
-Why were we able to do this? Because \\(x\\) and \\(-x\\) share the same even terms and only
-flip the sign of the odd terms, so \\(E(x_i) + x_iO(x_i)\\) and \\(E(x_i) - x_iO(x_i)\\) give
-two outputs for the price of one. That works for one division, but how can we keep
-dividing? \\(E\\) and \\(O\\) are really polynomials in \\(x^2\\), and squares are all
-positive, so they no longer come in \\(\pm\\) pairs.
-
-This is where I think the beauty of the FFT is: the overlap of the complex exponential
-\\(e^{j\theta}\\) and exactly the symmetry we need. Let \\(\omega_N = e^{-j2\pi/N}\\), the
-\\(N\\) points evenly spaced around the unit circle. They have two properties:
+Now why were we able to do this? We took advantage of \\(x\\) and \\(-x\\) reusing the same even
+terms and only flipping the sign of the odd terms, so we could apply
+\\(E(x_i) + x_iO(x_i)\\) and \\(E(x_i) - x_iO(x_i)\\), cleanly separate even and odd, and finally
+solve an easier problem. This works for one division, but how can we keep dividing and make
+our problem easier each time? \\(E\\) and \\(O\\) are really polynomials in \\(x^2\\), and squares
+are all positive, so they no longer come in \\(\pm\\) pairs. Well, the beauty of the FFT, I think,
+is in this intersection: the overlap of the complex exponential \\(e^{j\theta}\\) and the ideal
+symmetry for our case. Let \\(\omega_N = e^{-j2\pi/N}\\), the \\(N\\) points evenly spaced around
+the unit circle. They have the two properties we need:
 
 $$
 \omega_N^{\,k+N/2} = -\omega_N^{\,k}
@@ -353,23 +345,14 @@ $$
 \left(\omega_N^{\,k}\right)^2 = \omega_{N/2}^{\,k}
 $$
 
-The first says every input still has its \\(-x\\) partner (the point directly opposite on the
-circle). The second says squaring your \\(N\\) inputs always lands them on only \\(N/2\\)
-distinct points, so the smaller problems have the same structure and we can keep dividing.
-For a concrete case, take \\(N = 4\\): \\(\omega_4 = e^{-j2\pi/4} = -j\\), so the four points are
-\\(1, -j, -1, j\\). Opposite pairs: \\(1\\) and \\(-1\\), \\(-j\\) and \\(j\\). Squaring gives
-\\(1, -1, 1, -1\\), only the two points \\(\pm 1\\), which are the 2nd roots of unity. In the
-polynomial language from before, this is \\(P(x) = E(x^2) + xO(x^2)\\) evaluated at all four
-points, but \\(E\\) and \\(O\\) only ever see \\(x^2 \in \{1, -1\}\\), so each needs just two
-evaluations instead of four. Try it below: pick N, hover a point to see its partner, then press Square
-to fold the circle in half again and again.
+The first says every input still has its \\(-x\\) partner, and the second says that squaring
+your \\(N\\) inputs always maps them onto only \\(N/2\\) distinct points, so the smaller problems
+have the same structure and we can keep dividing.
 
 <figure class="roots" id="roots-demo"><noscript>Interactive demo: turn on JavaScript to square the roots of unity.</noscript></figure>
 
-### The divide-and-conquer algorithm
-
-With all of this we can now write out the algorithm, starting with the DFT. The DFT is
-just our polynomial evaluated at the roots of unity, with the samples \\(x[n]\\) as the
+With all of this previous knowledge we can now write out the divide-and-conquer algorithm,
+starting with the DFT. The DFT is just our polynomial evaluated at the roots of unity, with the samples \\(x[n]\\) as the
 coefficients:
 
 $$
@@ -402,21 +385,22 @@ This is the same \\(E(x_i) \pm x_iO(x_i)\\) pairing as before, with \\(x_i = \om
 <figure class="cut" id="cut-demo"><noscript>Interactive demo: turn on JavaScript to split the problem level by level.</noscript></figure>
 
 ### Why it is \\(O(n \log n)\\)
+{: .no_toc}
 
-Let \\(T(N)\\) be the work for \\(N\\) samples. Two half-size DFTs cost \\(2T(N/2)\\), and
-combining them takes \\(N/2\\) pairs of \\(E \pm \omega O\\), which is about \\(N\\) work:
+So where does the \\(O(n \log n)\\) come from? Let \\(T(N)\\) be the work for \\(N\\) samples. We
+split into two DFTs of half the size, which costs \\(2T(N/2)\\), and then combining them takes
+\\(N/2\\) pairs of \\(E \pm \omega O\\), which is about \\(N\\) work:
 
 $$
 T(N) = 2\,T(N/2) + N \quad\Rightarrow\quad T(N) = N \log_2 N
 $$
 
-In the splitting demo above, press Split again and watch the total. Every split halves the
-direct-DFT part, which is \\(N^2 / 2^k\\) after \\(k\\) splits, and adds one level of
-combining, which costs \\(N\\). So each level of splitting does \\(N\\) work in total and
-halves the problem size, and there are \\(\log_2 N\\) levels. A direct DFT does \\(N^2\\)
-multiplications instead. For the 1024-point FFT on the Arty A7 that is
-\\(1024^2 = 1{,}048{,}576\\) versus \\(1024 \cdot 10 = 10{,}240\\), about 100 times fewer. Try other sizes
-in the demos and the cost grows like \\(N \log_2 N\\), not \\(N^2\\).
+Each level does \\(N\\) work and halves the problem size, so there are \\(\log_2 N\\) levels and
+the total is \\(O(N \log N)\\). The splitting demo above shows this happening: every time we
+split, the part we still do directly drops to \\(N^2 / 2^k\\) and we pay for one more level of
+combining, which is \\(N\\). For the 1024-point FFT I built on the Arty A7, that is
+\\(1024^2 = 1{,}048{,}576\\) multiplications done directly versus
+\\(1024 \cdot 10 = 10{,}240\\) with the FFT, about 100 times fewer.
 
-How this maps onto hardware, the R2SDF pipeline, is coming in the next part of this
-write-up.
+This has little to do with the architecture explained in this posting, but it is a great
+motivation behind the architecture decisions that are about to be made.
