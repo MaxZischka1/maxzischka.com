@@ -47,7 +47,7 @@ neighboring bins. Exact trait of a non periodic rectangular window.
 {: .no_toc}
 
 A full write-up of the hardware is coming soon. For now, check out the
-[GitHub repo](https://github.com/MaxZischka1/FastFourierTransformProject) and my
+[GitHub repo](https://github.com/MaxZischka1/AudioEqualizer) and my
 [post on X](https://x.com/MaxZischka1/status/2121126179226927585), which show where the
 project stands right now.
 
