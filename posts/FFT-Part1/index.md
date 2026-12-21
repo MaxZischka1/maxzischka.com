@@ -1,10 +1,10 @@
 ---
 layout: post
 title: Part 1 of LoRa demodulator (FFT and Audio Spectrum Analyzer)
-date: 2026-12-13
+date: 2026-12-21
 code: https://github.com/MaxZischka1/FastFourierTransformProject
 math: true
-description: A 1024-point R2SDF FFT in SystemVerilog, running as an audio spectrum analyzer on an Arty A7, and the math behind it, from Fourier's heat problem to Cooley-Tukey.
+description: A 1024-point R2SDF FFT in SystemVerilog, running as an audio spectrum analyzer on an Arty A7, and a little bit about the math behind it, from Fourier's heat problem to Cooley-Tukey.
 image: /posts/FFT-Part1/arty-a7-build.jpg
 css: [heat-demo.css, fft-demo.css, split-demo.css]
 js: [heat-demo.js, fft-demo.js, split-demo.js]
@@ -46,7 +46,7 @@ neighboring bins. Exact trait of a non periodic rectangular window.
 ### What's next
 {: .no_toc}
 
-A full write-up of the hardware is coming soon. For now, check out the
+A full write-up of the hardware is coming soon, right now it is half done and only shows the bullets. For now, check out the
 [GitHub repo](https://github.com/MaxZischka1/AudioEqualizer) and my
 [post on X](https://x.com/MaxZischka1/status/2121126179226927585), which show where the
 project stands right now.
@@ -82,6 +82,21 @@ and visuals are sick". To be honest, it wasn't until I watched a couple of lectu
 Gilbert Strang that I got the general idea, and the one thing that stuck with me was
 "orthogonality": that's what you are looking for. I'll talk more about my understanding
 of the algorithm below. ENJOY!
+
+## Architecture(Choice and adjustements along the way)
+
+This first section is going to go through my decision starting at a double buffering architecture then moving to the R2SDF
+talking about the challenges each of them held. The three things to keep in mind with any "best" architecutre is latency, throughput and area, even for an application like a FFT where discovering a new architecture would be novel, there is a 
+complex task in deciding the architecture before planning everything else and it was one of my biggest mistakes yet. 
+
+When I first wanted to put the algorithm into an FPGA I did some research and found on that work, that was genuienly all I did.
+I read into it and then said okay I will try and just from the achitecture make the RTL and some really shitty testbenches and
+go from there, looking back and something to deeply consider is if you are having to pick from a choice of architectures, although I am sure Claude would be exceptional at this, you have to think a lot about context. What is my I/O? How scalable is this? Most importantly; based on my limited resources of electronics which is best. The first design I tried was what I called the ping pong architecture, shown in the figure below. The architecture is shown below but the main idea is creating two memory points which flip between being read from and written to. What does this architecture entail. Well a lot of things actually, its need to take two clock cycle per read and write(i.e. terrible memory bandwidth) and pulls individual even and odd pairs which adds confusing for how to map every stage with the memory controller and coordinate it between stages and is simply just slow. Its one main positive is needing DSP block pair for the entire operation no matter how you scale but think about that amount of optimization in throughput and latency you give up for one part of area optimization. Most of all this isn't an FPGA design really, its taking overhead away from what a computer can easily do, which I hated being the endgoal architecture. By this point I had written about half the RTL and had left for tree planting where I got up to a lot of reading and youtube watching. By the end of the trip I had realized how much better I could be doing everything from testbenches to tooling and even architecture. I had seen another individual who had done the full audio equalizier on the FPGA and used the single delay feedback architecture. This architecture is a streaming optimized architecture for this algorithm. It writes out each stage of the FFT hold the even sampling in a log_2(stageNumber) of shift register before presenting both the even and odd sample at the DSP pair. This algorithm implemented was a decimation in frequency not decimation in time algorithm. The best way to think of the difference is from a DSA class where DIT uses a divide and conquer algorithm, spliting and then apply combinations and recombination while the DIF can be thought of as divide,conquer then merge, basically as you are dividing apply the operation of multiplying the pair.
+## Tesbench Writing(Verilator using UVM style for high level and CocoTB)
+ 
+## Wrapper Architecture and Hardware(Audio input, Led Driver)
+
+## Debugging (PR draft for Yosys)
 
 ## Math behind Fourier Transform and Fast Fourier Transform (lots of rambling)
 
