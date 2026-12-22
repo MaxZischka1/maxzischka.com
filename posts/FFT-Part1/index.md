@@ -2,7 +2,7 @@
 layout: post
 title: Part 1 of LoRa demodulator (FFT and Audio Spectrum Analyzer)
 date: 2026-12-21
-code: https://github.com/MaxZischka1/FastFourierTransformProject
+code: https://github.com/MaxZischka1/AudioEqualizer
 math: true
 description: A 1024-point R2SDF FFT in SystemVerilog, running as an audio spectrum analyzer on an Arty A7, and a little bit about the math behind it, from Fourier's heat problem to Cooley-Tukey.
 image: /posts/FFT-Part1/arty-a7-build.jpg
@@ -20,12 +20,17 @@ js: [heat-demo.js, fft-demo.js, split-demo.js]
 ### Arty A7 (1024-point FFT)
 {: .no_toc}
 
-**PARTIALLY WORKING:** the problem is definitely in the MAX9814 to filter to ADC
-section, or maybe the coordination, but I am still debugging.
+**WORKING DESIGN**
+
+<video src="arty-a7-song.mp4" poster="arty-a7-song.jpg" controls playsinline preload="none"></video>
+
+"Please Come Home For Christmas" on the LED matrix.
+
+<video src="arty-a7-sweep.mp4" poster="arty-a7-sweep.jpg" controls playsinline preload="none"></video>
+
+Frequency test, sweeping from 235 Hz to 3020 Hz. Warning: high pitch.
 
 ![Arty A7 build with the MAX9814 mic, band-pass filter, Arty A7 FPGA board and 8x8 LED matrix labeled](arty-a7-build.jpg)
-
-<video src="arty-a7-demo.mp4" poster="arty-a7-demo.jpg" controls playsinline preload="none"></video>
 
 The FFT ported from the iCE40 to an Arty A7 and grown from 8 to 1024 points.
 
@@ -96,7 +101,7 @@ go from there, looking back and something to deeply consider is if you are havin
  
 ## Wrapper Architecture and Hardware(Audio input, Led Driver)
 
-## Debugging (PR draft for Yosys)
+## Debugging (Yosys bug found)
 
 ## Math behind Fourier Transform and Fast Fourier Transform (lots of rambling)
 
