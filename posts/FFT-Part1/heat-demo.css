@@ -1,4 +1,4 @@
-/* Heat demo: a black stage, with quiet controls below it in the site's own colors (light and dark) */
+/* Heat demo: breadboard, jumper wires and LED panel, with quiet controls in the site's own colors */
 .heat { margin: 2rem 0; font-size: .9rem; line-height: 1.5; }
 .heat button { font: inherit; color: var(--muted); background: none; border: 0; cursor: pointer; border-radius: 3px; }
 .heat button:focus-visible, .heat input:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
@@ -8,29 +8,16 @@
 .heat-shapes button:hover { color: var(--ink); }
 .heat-shapes button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
 
-/* The stage stays black in both themes; its labels are HTML, placed over the canvas */
+/* The parts lie on the page itself: the canvas is see-through around them */
 .heat-stage {
-  position: relative; aspect-ratio: 8 / 5; background: #000; border-radius: 4px; overflow: hidden;
+  --lamp: 1; position: relative; aspect-ratio: 110 / 86; max-width: 53rem; margin: 0 auto;
   touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; forced-color-adjust: none;
-  font: 1.15rem/1 KaTeX_Main, "Times New Roman", serif; color: #f2f2f2;
 }
-.heat-stage.turning { cursor: grabbing; }
-.heat-stage.flat { cursor: default; }
+@media (prefers-color-scheme: dark) { .heat-stage { --lamp: .8; } }
+.heat-stage.turning, .heat .turning .heat-wire { cursor: grabbing; }
 .heat-gl { position: absolute; inset: 0; width: 100%; height: 100%; }
-.heat-label { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; }
-.heat-var, .heat-stage i { font-family: KaTeX_Math, "Times New Roman", serif; font-style: italic; }
-.heat-soft, .heat-wave small { font-size: 1rem; color: #b4b4b4; }
-.heat-name { font-size: 1rem; text-shadow: 0 0 4px #000, 0 0 4px #000; }
-.heat-plus { font-size: 1.7rem; transform: translate(-50%, -50%); }
-.heat .heat-wave {
-  position: absolute; display: flex; align-items: last baseline; justify-content: center; gap: .6em; padding: 0 0 .5rem;
-  color: inherit; cursor: inherit; white-space: nowrap;
-}
-.heat .heat-wave:focus-visible { outline-color: #8ab0ff; outline-offset: -2px; }
-.heat-wave span { display: inline-block; }
-.heat-wave[aria-pressed="true"] span { text-decoration: underline; text-underline-offset: .3em; }
-.heat-wave small { font-variant-numeric: tabular-nums; }
-.heat-wave b { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); } /* for screen readers */
+.heat .heat-wire { position: absolute; padding: 0; -webkit-tap-highlight-color: transparent; }
+.heat .heat-wire:focus-visible { outline: 3px solid #1a4fd6; outline-offset: -3px; }
 
 .heat-note { min-height: 1.5em; margin: .6rem 0 0; text-align: center; text-wrap: balance; color: var(--ink); }
 .heat-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem 1.75rem; margin-top: .5rem; color: var(--muted); }
@@ -50,10 +37,7 @@
 @media (forced-colors: active) { .heat input { --track: CanvasText; --thumb: Highlight; } }
 @media (max-width: 52rem) { .heat-controls label { grid-template-columns: auto 7.5rem 2.8em; } }
 @media (max-width: 40rem) {
-  .heat-stage { aspect-ratio: 3 / 5; font-size: 1rem; }
-  .heat-soft, .heat-wave small { font-size: .9rem; }
+  .heat-stage { aspect-ratio: 78 / 126; }
   .heat-note { min-height: 3em; }
-  .heat .heat-wave { padding-bottom: .3rem; }
-  .heat-plus { font-size: 1.3rem; }
   .heat-controls label { width: 100%; grid-template-columns: 5.2em 1fr 3em; }
 }
