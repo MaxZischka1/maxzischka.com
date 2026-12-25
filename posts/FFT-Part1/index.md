@@ -122,24 +122,10 @@ Fourier made in his 1822 work, trying to get at how someone like Fourier goes "y
 we could describe every function with sines and cosines?", and then how two
 mathematicians in 1965 took this idea and added another piece of elegance.
 
-<section class="fourier-demo wide" aria-labelledby="fourier-demo-title">
-<h2 id="fourier-demo-title">Heat on a rod, one wave at a time</h2>
-<div class="heat-controls">
-<label>Starting heat <select id="heat-shape"><option value="block">Hot block in the middle</option><option value="tent">Tent</option><option value="ramp">Ramp</option></select></label>
-<button id="heat-play" type="button">Play</button><button id="heat-reset" type="button">Reset</button>
-<label>Waves added, N = <output id="heat-n-out">1</output><input id="heat-n" type="range" min="1" max="40" value="1"></label>
-<label>Time, t = <output id="heat-t-out">0</output><input id="heat-t" type="range" min="0" max="1000" value="0"></label>
-</div>
-<div class="heat-layout">
-<figure><figcaption>Temperature along the rod (ends held at 0)</figcaption><canvas id="heat-plot" role="img" aria-label="Sine waves add up to the starting temperature, then smooth out as heat flows"></canvas></figure>
-<figure><figcaption>Size of each wave, |bₙ|·e<sup>−(nπ)²t</sup></figcaption><canvas id="heat-spectrum" role="img" aria-label="Bar chart of each wave's size; high-numbered waves shrink fastest as heat flows"></canvas></figure>
-</div>
-<div class="heat-readout">
-<p class="heat-formula">u(x,t) = ∑<sub>n=1</sub><sup>N</sup> bₙ sin(nπx) e<sup>−(nπ)²t</sup>, &nbsp; bₙ = 2∫<sub>0</sub><sup>1</sup> f(x) sin(nπx) dx</p>
-<p id="heat-status"></p>
-<p class="heat-key"><span class="swatch" style="border-top:2px dashed #aebacb"></span>starting heat · <span class="swatch" style="background:#fff"></span>sum of waves · <span class="swatch" style="background:#61baff"></span>newest wave · <span class="swatch" style="background:#ffd166"></span>its bar · grey: before heat flowed</p>
-</div>
-</section>
+<figure class="heat wide" id="heat-demo" aria-label="Heat on a rod, taken apart into sine waves">
+<noscript><p>This figure needs JavaScript: it shows heat on a rod as a sum of sine waves, each fading at its own pace.</p></noscript>
+<figcaption>\( u(x,t) = \sum_{n=1}^{N} b_n \sin(n\pi x)\, e^{-(n\pi)^2 t} \) with \( b_n = 2\int_0^1 f(x) \sin(n\pi x)\,dx, \) where \( f \) is the starting temperature. Color is temperature: orange is hot, grey is 0, blue is below 0. Percentages show how much of its height each wave has left. Drag the stage to turn it. Hover over or tap a wave to see it on the sum.</figcaption>
+</figure>
 
 ### Fourier's heat problem (1807)
 {: .no_toc}

@@ -1,22 +1,59 @@
-.fourier-demo { max-width: 60rem; margin: 1.5rem auto; padding: 1rem; background: #111820; color: #f1f5fa; border-radius: 12px; }
-.fourier-demo h2 { margin: 0 0 .6rem; font-size: 1.05rem; }
+/* Heat demo: a black stage, with quiet controls below it in the site's own colors (light and dark) */
+.heat { margin: 2rem 0; font-size: .9rem; line-height: 1.5; }
+.heat button { font: inherit; color: var(--muted); background: none; border: 0; cursor: pointer; border-radius: 3px; }
+.heat button:focus-visible, .heat input:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
 
-.heat-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem 1rem; margin-bottom: .8rem; font-size: .85rem; color: #d1d9e6; }
-.heat-controls label { display: flex; flex-direction: column; gap: .2rem; }
-.heat-controls select, .heat-controls button { min-height: 36px; padding: .3rem .7rem; color: #fff; background: #26354b; border: 1px solid #607189; border-radius: 5px; font: inherit; cursor: pointer; }
-.heat-controls button { min-width: 5.5em; }
-.heat-controls input[type=range] { width: 11rem; accent-color: #61baff; }
-.heat-controls output { font-variant-numeric: tabular-nums; color: #fff; }
+.heat-shapes { color: var(--muted); text-align: center; margin-bottom: .35rem; }
+.heat-shapes button { padding: .35rem .45rem; min-height: 2.25rem; }
+.heat-shapes button:hover { color: var(--ink); }
+.heat-shapes button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
 
-.heat-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: .8rem; }
-.heat-layout figure { margin: 0; }
-.heat-layout figcaption { font-size: .8rem; color: #bac8d8; margin-bottom: .3rem; }
-.heat-layout canvas { display: block; width: 100%; aspect-ratio: 4 / 3; background: #151e29; border-radius: 6px; }
+/* The stage stays black in both themes; its labels are HTML, placed over the canvas */
+.heat-stage {
+  position: relative; aspect-ratio: 8 / 5; background: #000; border-radius: 4px; overflow: hidden;
+  touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; forced-color-adjust: none;
+  font: 1.15rem/1 KaTeX_Main, "Times New Roman", serif; color: #f2f2f2;
+}
+.heat-stage.turning { cursor: grabbing; }
+.heat-stage.flat { cursor: default; }
+.heat-gl { position: absolute; inset: 0; width: 100%; height: 100%; }
+.heat-label { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; }
+.heat-var, .heat-stage i { font-family: KaTeX_Math, "Times New Roman", serif; font-style: italic; }
+.heat-soft, .heat-wave small { font-size: 1rem; color: #b4b4b4; }
+.heat-name { font-size: 1rem; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+.heat-plus { font-size: 1.7rem; transform: translate(-50%, -50%); }
+.heat .heat-wave {
+  position: absolute; display: flex; align-items: last baseline; justify-content: center; gap: .6em; padding: 0 0 .5rem;
+  color: inherit; cursor: inherit; white-space: nowrap;
+}
+.heat .heat-wave:focus-visible { outline-color: #8ab0ff; outline-offset: -2px; }
+.heat-wave span { display: inline-block; }
+.heat-wave[aria-pressed="true"] span { text-decoration: underline; text-underline-offset: .3em; }
+.heat-wave small { font-variant-numeric: tabular-nums; }
+.heat-wave b { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); } /* for screen readers */
 
-.heat-readout { margin-top: .8rem; padding: .7rem 1rem; background: #202c3a; border-radius: 6px; font-size: .85rem; line-height: 1.5; color: #e9eff8; }
-.heat-readout p { margin: .2rem 0; }
-.heat-formula { font-size: 1rem; color: #fff; }
-.heat-key { color: #bac8d8; font-size: .78rem; }
-.heat-key .swatch { display: inline-block; width: 1.2em; height: 3px; vertical-align: middle; margin-right: .3em; }
+.heat-note { min-height: 1.5em; margin: .6rem 0 0; text-align: center; text-wrap: balance; color: var(--ink); }
+.heat-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem 1.75rem; margin-top: .5rem; color: var(--muted); }
+.heat .heat-play { color: var(--ink); border: 1px solid var(--line); padding: .3rem .9rem; min-height: 2.25rem; min-width: 5.5em; }
+.heat .heat-play:hover { border-color: var(--muted); }
+.heat-controls label { display: grid; grid-template-columns: auto 11rem 2.8em; align-items: center; gap: .7rem; }
+.heat-controls output { color: var(--ink); font-variant-numeric: tabular-nums; }
+/* Thin track, plain round thumb */
+.heat input { -webkit-appearance: none; appearance: none; width: 100%; height: 2.25rem; margin: 0; background: none; cursor: pointer; border-radius: 3px; --track: var(--line); --thumb: var(--ink); }
+.heat input::-webkit-slider-runnable-track { height: 2px; background: var(--track); }
+.heat input::-moz-range-track { height: 2px; background: var(--track); }
+.heat input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: var(--thumb); }
+.heat input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--thumb); }
 
-@media (max-width: 650px) { .heat-layout { grid-template-columns: 1fr; } }
+.heat figcaption { max-width: 38rem; margin: .5rem auto 0; font-size: .85rem; color: var(--muted); text-align: center; text-wrap: balance; }
+
+@media (forced-colors: active) { .heat input { --track: CanvasText; --thumb: Highlight; } }
+@media (max-width: 52rem) { .heat-controls label { grid-template-columns: auto 7.5rem 2.8em; } }
+@media (max-width: 40rem) {
+  .heat-stage { aspect-ratio: 3 / 5; font-size: 1rem; }
+  .heat-soft, .heat-wave small { font-size: .9rem; }
+  .heat-note { min-height: 3em; }
+  .heat .heat-wave { padding-bottom: .3rem; }
+  .heat-plus { font-size: 1.3rem; }
+  .heat-controls label { width: 100%; grid-template-columns: 5.2em 1fr 3em; }
+}
