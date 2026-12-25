@@ -124,7 +124,7 @@ mathematicians in 1965 took this idea and added another piece of elegance.
 
 <figure class="heat wide" id="heat-demo" aria-label="Heat on a rod, taken apart into sine waves">
 <noscript><p>This figure needs JavaScript: it shows heat on a rod as a sum of sine waves, each fading at its own pace.</p></noscript>
-<figcaption>\( u(x,t) = \sum_{n=1}^{N} b_n \sin(n\pi x)\, e^{-(n\pi)^2 t} \) with \( b_n = 2\int_0^1 f(x) \sin(n\pi x)\,dx, \) where \( f \) is the starting temperature. Left to right is the rod, and up is temperature. The bare wire is the rod itself, glowing where it is hot. The colored wires are its first eight waves, numbered in the resistor color code, and the LED panel shows the height of each one. Tap a wire to unplug it. Drag to tilt the bench.</figcaption>
+<figcaption>\( u(x,t) = \sum_{n=1}^{N} b_n \sin(n\pi x)\, e^{-(n\pi)^2 t} \) with \( b_n = 2\int_0^1 f(x) \sin(n\pi x)\,dx, \) where \( f \) is the starting temperature. Color is temperature: orange is hot, grey is 0, blue is below 0. Percentages show how much of its height each wave has left. Drag the stage to turn it. Hover over or tap a wave to see it on the sum.</figcaption>
 </figure>
 
 ### Fourier's heat problem (1807)
