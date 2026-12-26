@@ -1,5 +1,5 @@
-/* Heat demo: no wider than the text it belongs to. A black stage, with quiet controls below it in the site's own colors (light and dark) */
-.heat { margin: 1.5rem 0; font-size: .85rem; line-height: 1.5; }
+/* Heat demo: a little narrower than the text it belongs to. A black stage, with quiet controls below it in the site's own colors (light and dark) */
+.heat { max-width: 35.5rem; margin: 1.5rem auto; font-size: .85rem; line-height: 1.5; }
 .heat button { font: inherit; color: var(--muted); background: none; border: 0; cursor: pointer; border-radius: 3px; }
 .heat button:focus-visible, .heat input:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
 
