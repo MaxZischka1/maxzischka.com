@@ -122,9 +122,9 @@ Fourier made in his 1822 work, trying to get at how someone like Fourier goes "y
 we could describe every function with sines and cosines?", and then how two
 mathematicians in 1965 took this idea and added another piece of elegance.
 
-<figure class="heat wide" id="heat-demo" aria-label="Heat on a rod, taken apart into sine waves">
+<figure class="heat" id="heat-demo" aria-label="Heat on a rod, taken apart into sine waves">
 <noscript><p>This figure needs JavaScript: it shows heat on a rod as a sum of sine waves, each fading at its own pace.</p></noscript>
-<figcaption>\( u(x,t) = \sum_{n=1}^{N} b_n \sin(n\pi x)\, e^{-(n\pi)^2 t} \) with \( b_n = 2\int_0^1 f(x) \sin(n\pi x)\,dx, \) where \( f \) is the starting temperature. Color is temperature: orange is hot, grey is 0, blue is below 0. Percentages show how much of its height each wave has left. Drag the stage to turn it. Hover over or tap a wave to see it on the sum.</figcaption>
+<figcaption>\( u(x,t) = \sum_{n=1}^{N} b_n \sin(n\pi x)\, e^{-(n\pi)^2 t} \) with \( b_n = 2\int_0^1 f(x) \sin(n\pi x)\,dx, \) where \( f \) is the starting temperature. Orange is hot, grey is 0, blue is below 0. Drag to turn it, or tap a wave to see it on the sum.</figcaption>
 </figure>
 
 ### Fourier's heat problem (1807)

@@ -147,21 +147,20 @@
   let size = [1, 1], hero, slots = [], phone = false;
   function layout() {
     const w = stage.clientWidth, h = stage.clientHeight;
-    size = [w, h]; phone = h > w;
+    size = [w, h]; phone = w < 480;
     const small = WAVES.map(n => Math.abs(b[n])), high = Math.max(...small) * 1.08, low = -Math.max(...small.slice(1)) * 1.12;
-    const heroH = (phone ? .5 : .655) * h;
+    const heroH = (phone ? .6 : .63) * h;
     // Seen from the front, waves dip below the axis, so the rod hangs lower and the box reaches further down
-    const both = { x: .04 * w, w: .92 * w, hi: 1.12, late: .7, room: phone ? .2 : .13, size: phone ? [9, 11, 5.4] : [10.5, 13, 3.7], pitch: phone ? 22 : 20 };
-    hero = { front: { ...both, y: 14, h: heroH - 26, lo: -.42, rod: -.38 }, rest: { ...both, y: 14, h: heroH - 20, lo: -.31, rod: -.29 } };
-    // The strip: one row of four, or two rows of two; a gap for each plus sign
-    const cols = phone ? 2 : 4, gap = phone ? 24 : 40, pad = phone ? 10 : 26, last = phone ? 48 : 70, text = phone ? 26 : 36;
-    const sw = (w - 2 * pad - last - gap * (cols - 1)) / cols, rowH = (h - heroH - 6) / (4 / cols);
+    const both = { x: .04 * w, w: .92 * w, hi: 1.12, late: .7, room: .1, size: phone ? [10.5, 13, 4] : [14, 16, 3.6], pitch: phone ? 22 : 20 };
+    hero = { front: { ...both, y: 22, h: heroH - 30, lo: -.42, rod: -.38 }, rest: { ...both, y: 16, h: heroH - 18, lo: -.31, rod: -.29 } };
+    // The strip: one row of four, with a gap for each plus sign
+    const gap = phone ? 17 : 26, pad = phone ? 8 : 16, last = phone ? 32 : 44, text = phone ? 38 : 26;
+    const sw = (w - 2 * pad - last - gap * 3) / 4, rowH = h - heroH - 4;
     slots = WAVES.map((n, i) => {
-      const s = { ...both, x: pad + (i % cols) * (sw + gap), y: heroH + Math.floor(i / cols) * rowH, w: sw, h: rowH - text,
-        size: phone ? [9, 11, 7] : [10.5, 13, 9], lo: low, hi: high, late: high, room: 0 };
+      const s = { ...both, x: pad + i * (sw + gap), y: heroH, w: sw, h: rowH - text,
+        size: [10.5, 13, 9], lo: low, hi: high, late: high, room: 0 };
       Object.assign(waveButtons[i].style, { left: `${s.x}px`, top: `${s.y}px`, width: `${s.w}px`, height: `${rowH}px` });
-      const edge = i % cols === cols - 1;
-      Object.assign(pluses[i].style, { left: `${s.x + s.w + (edge && i === 3 ? last : gap) / 2}px`, top: `${s.y + s.h * .62}px` });
+      Object.assign(pluses[i].style, { left: `${s.x + s.w + (i === 3 ? last : gap) / 2}px`, top: `${s.y + s.h * .62}px` });
       return { front: s, rest: s };
     });
     Object.values(label).forEach(e => { e.wide = e.offsetWidth; });
@@ -350,7 +349,7 @@
     if (flat()) st.cam = 0;
     const angle = clamp(st.turn + yaw, -66, -6), view = makeView(hero, st.cam, angle), views = slots.map(slot => makeView(slot, st.cam, angle));
     const now = sum(st.share, st.t), drawn = path.x[Math.floor(st.draw * M)];
-    const scale = phone ? .72 : 1, main = { width: 5 * scale, halo: 9 * scale };
+    const scale = phone ? .56 : .64, main = { width: 5 * scale, halo: 9 * scale };
     updatePage(st, view, now);
     if (flat()) { dirty = false; return drawFlat(st, now, view, views); }
     const waves = st.share.reduce((p, r) => p + r);
@@ -369,7 +368,7 @@
 
     // From back to front: the surfaces still to come, the panes at this moment, the surfaces already cut
     const surfaces = (...span) => [view, ...views].forEach((v, i) => {
-      const alpha = i ? lit[i - 1] : st.show, lines = phone ? [24, 16] : [40, 32];
+      const alpha = i ? lit[i - 1] : st.show, lines = phone ? [20, 14] : [28, 20];
       drawMesh(meshes[i], v, { lines: i ? lines.map(l => l / 2) : lines, width: i ? .6 : .65, ink: .48 * alpha, fill: .12 * alpha, span });
     });
     if (st.grow > 0) surfaces(s, st.grow + .001, .04 * (1 - st.grow) + .0005);
@@ -398,7 +397,7 @@
     WAVES.forEach((n, i) => {
       const y = wave(n, st.t), melt = st.melt[i], fly = st.fly[i];
       if (melt > 0 && fly < 1) curve(blend(view, views[i], fly), path.x, path.x.map((x, j) => mix(path.u[j], b[n] * Math.sin(n * PI * x), melt)), 0, { width: mix(mix(5, 3.6, melt), 2.6, fly) * scale, alpha: Math.min(1, 6 * melt) });
-      if (fly === 1) curve(views[i], X, y, s, { width: phone ? 2 : 2.6, alpha: lit[i] });
+      if (fly === 1) curve(views[i], X, y, s, { width: phone ? 1.6 : 1.9, alpha: lit[i] });
     });
     if (st.wave) {                                  // y = bend * (sum so far) + b_n sin(nπx)
       const { n, rise, stem, bend, rest } = st.wave, y = wave(n, 0), base = now.map(h => bend * h), up = stem * (1 - rest);
@@ -464,10 +463,10 @@
       e.style.transform = `translate(${clamp(px + dx, 4, size[0] - e.wide - 4).toFixed(1)}px, ${(py + dy).toFixed(1)}px)`;
       e.style.opacity = alpha;
     };
-    put(label.temp, +(st.cam > .5), 0, hero.rest.hi, -label.temp.wide / 2, mix(-36, -26, st.cam), sideOn(st.cam));
+    put(label.temp, +(st.cam > .5), 0, hero.rest.hi, -label.temp.wide / 2, mix(-24, -20, st.cam), sideOn(st.cam));
     put(label.x, 1, 0, 0, 12, -8, 1);
     put(label.time, 0, .52, 0, -label.time.wide - 10, 6, clamp(2 * st.cam - 1) * st.show);
-    put(label.rod, 0, 0, mix(hero.front.rod, hero.rest.rod, st.cam), mix(-label.rod.wide - 12, 0, clamp(2 * st.cam - 1)), mix(-10, 12, clamp(3 * st.cam)), +!flat());
+    put(label.rod, 0, 0, mix(hero.front.rod, hero.rest.rod, st.cam), -label.rod.wide - 10, -8, +!flat());
     // Name the wave shown on the sum above its crest, or below when the sum runs close overhead
     const y = wave(lifted, st.t), crest = y.indexOf(Math.max(...y)), near = now[crest] - y[crest];
     text(label.wave.lastChild, String(lifted));
@@ -476,7 +475,7 @@
       const share = 100 * kept(n, st.t), seen = st.fly[i] * st.show, [name, left] = waveButtons[i].children;
       waveButtons[i].style.visibility = seen ? '' : 'hidden'; waveButtons[i].disabled = flat();
       name.style.opacity = seen * mix(.6, 1, st.on[i]); left.style.opacity = flat() ? 1 : name.style.opacity * clamp(2 * st.cam - 1);
-      name.style.transform = `translateX(${flat() ? 0 : 2.5 * clamp(1 - 2 * st.cam)}em)`;
+      name.style.transform = `translateX(${flat() || phone ? 0 : 2.5 * clamp(1 - 2 * st.cam)}em)`;
       pluses[i].style.opacity = seen * sideOn(st.cam);
       text(left, share < 1 ? '<1% left' : `${share.toFixed(0)}% left`);
     });
